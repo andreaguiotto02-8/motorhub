@@ -107,6 +107,44 @@ h2{font-size:18px;margin:16px 0 8px}
 .kv{display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid #2c3541}
 .kv span{color:var(--mut)}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ok);color:#111;padding:10px 16px;border-radius:12px;font-weight:700;display:none;z-index:9}
+/* pulsanti più grandi, comodi con una mano */
+button{min-height:48px}
+button.s{min-height:44px;padding:10px 14px}
+.back{min-height:44px;font-size:17px}
+.fab{padding:18px 26px;font-size:18px}
+.chip{padding:10px 16px}
+.star{padding:8px 10px}
+/* guida passo passo */
+.gbtn{width:100%;margin:4px 0 10px;font-size:18px;min-height:56px}
+.olab{font-size:12px;color:var(--mut);padding:2px 14px 0;text-transform:uppercase;letter-spacing:.04em}
+.gtop{display:flex;align-items:center;gap:8px}
+.gtop h1{font-size:15px;color:var(--mut);font-weight:600;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gstep{font-size:20px;font-weight:800;margin:8px 0 6px}
+.gstep small{color:var(--mut);font-weight:400;font-size:15px;margin-left:6px}
+.gbar{height:8px;background:var(--card2);border-radius:4px;overflow:hidden}
+.gbar i{display:block;height:100%;background:var(--acc);border-radius:4px;transition:width .2s}
+.gcard{background:var(--card);border-radius:18px;padding:22px 18px;margin-top:10px;text-align:center}
+.gcard.inf{background:#1a2230}
+.gkeys{display:flex;justify-content:center;align-items:center;gap:10px;margin:4px 0 14px;flex-wrap:wrap}
+.gk{width:76px;height:76px;border-radius:18px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:800;box-shadow:inset 0 -4px 0 #0005}
+.gk.u{color:#4ade80}.gk.n{color:#fbbf24}.gk.d{color:#f87171}
+.gplus{font-size:15px;color:var(--mut);font-weight:700;text-align:center;line-height:1.1}
+.gic{font-size:54px;line-height:1;margin:2px 0 14px}
+.gx{display:inline-block;background:var(--acc);color:#111;font-weight:800;font-size:24px;border-radius:14px;padding:6px 16px;margin-bottom:14px}
+.gt{font-size:23px;font-weight:700;line-height:1.3}
+.gsub{font-size:17px;color:var(--mut);margin-top:10px;line-height:1.35}
+.glist{text-align:left;margin:14px 0 0;padding:0;list-style:none}
+.glist li{background:var(--card2);border-radius:10px;padding:10px 12px;margin-top:6px;font-size:17px}
+.gsee{display:flex;gap:10px;align-items:flex-start;text-align:left;background:#12301f;color:#9ff0c6;border-radius:14px;padding:12px 14px;margin-top:16px;font-size:17px;line-height:1.35}
+.gwarn{display:flex;gap:10px;align-items:flex-start;text-align:left;background:#3a1717;color:#ffb0b0;border:2px solid #ff5d5d;border-radius:14px;padding:12px 14px;margin-top:14px;font-size:17px;line-height:1.35;font-weight:600}
+.gsee b,.gwarn b{font-size:20px;line-height:1.1}
+.gorig{margin-top:14px;background:var(--card);border-radius:12px;padding:0 12px;font-size:15px;color:var(--mut)}
+.gorig summary{padding:12px 0;cursor:pointer}
+.gorig p{margin:0 0 12px;color:var(--txt)}
+.gnav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;gap:10px;padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid #232a33}
+.gnav button{flex:1;min-height:66px;font-size:20px;font-weight:700;border-radius:16px}
+.gnav button.p{flex:1.6}
+.gcan{width:100%;margin-top:12px;background:none;border:1px solid #3a4452;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -127,7 +165,7 @@ let view={name:'list'};   // list | motor | editMotor | editProc | menu
 let q='',brandF='';
 let cfg={token:'',expiry:'',status:null,lastSync:''};  // chiave, scadenza chiave, esito controllo automatico
 let usage=[];                                         // registro d'uso (ultimi 300 eventi)
-const REPO='andreaguiotto02-8/motorhub-data',REPO_S='andreaguiotto02-8/motorhub-condiviso',APPV='3.6',VAPID_PUB='BExWJxTdM5CP78JI06UP1iG3-F9NKVdNJZrRjlzuPNuyNQNDguUwbmalw8X-jER159cPCO_lUhOsSpbmHFL5i90';
+const REPO='andreaguiotto02-8/motorhub-data',REPO_S='andreaguiotto02-8/motorhub-condiviso',APPV='3.7',VAPID_PUB='BExWJxTdM5CP78JI06UP1iG3-F9NKVdNJZrRjlzuPNuyNQNDguUwbmalw8X-jER159cPCO_lUhOsSpbmHFL5i90';
 
 const save=async()=>{await dbSet('motors',motors);schedulePush()};
 const saveCfg=()=>dbSet('cfg',cfg);
@@ -283,6 +321,7 @@ function render(){
   if(view.name==='slip') return renderSlip(hd,app);
   if(view.name==='addSlip') return renderAddSlip(hd,app);
   if(view.name==='report') return renderReport(hd,app);
+  if(view.name==='guide') return renderGuide(hd,app);
 }
 
 function renderList(hd,app){
@@ -318,7 +357,7 @@ async function toggleFav(pid){const m=motors.find(x=>x.id===view.id),p=m&&m.proc
 function renderMotor(hd,app){
   const m=motors.find(x=>x.id===view.id);if(!m)return go('list');
   const favs=m.procs.filter(p=>p.fav),rest=m.procs.filter(p=>!p.fav);
-  const procH=p=>`<details class="proc" data-t="${esc(p.title.toLowerCase())}" ontoggle="oneOpen(this)"><summary><span class="star${p.fav?' on':''}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${p.id}')">${p.fav?'★':'☆'}</span>${esc(p.title)}</summary><ol>${p.steps.map(s=>`<li>${stepH(s)}</li>`).join('')}</ol>
+  const procH=p=>`<details class="proc" data-t="${esc(p.title.toLowerCase())}" ontoggle="oneOpen(this)"><summary><span class="star${p.fav?' on':''}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${p.id}')">${p.fav?'★':'☆'}</span>${esc(p.title)}</summary><div style="padding:0 14px"><button class="p gbtn" onclick="openGuide('${p.id}')">▶ Guida passo passo · ${guideFor(p).screens.length} passi</button></div><div class="olab">Testo completo (versione precedente)</div><ol>${p.steps.map(s=>`<li>${stepH(s)}</li>`).join('')}</ol>
     <div class="act"><button class="s" onclick="go('editProc',{id:'${m.id}',pid:'${p.id}'})">Modifica</button><button class="s d" onclick="delProc('${p.id}')">Elimina</button>${cfg.personal?`<button class="s" onclick="reportProc('${p.id}')">⚠ Segnala errore</button>`:''}</div></details>`;
   hd.innerHTML=`<div class="top"><button class="back" onclick="go('list')">‹ Indietro</button><h1 style="text-align:right">${esc(m.model)}</h1></div>`;
   app.innerHTML=`<div class="b" style="color:var(--mut)">${esc(m.brand)}${m.type?' · '+esc(m.type):''}</div>
@@ -336,6 +375,63 @@ function renderMotor(hd,app){
   <button class="p fab" onclick="go('editProc',{id:'${m.id}',pid:null})">+ Procedura</button>`;
   $('pdfIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;await dbSet('pdf:'+m.id,f);m.hasPdf=true;m.pdfName=f.name;await save();toast('PDF salvato');render();uploadPdf(m.id,f)};
 }
+// ---------- Guida passo passo (una schermata = un passaggio) ----------
+// guide.json contiene le versioni semplificate, riconosciute dall'impronta di titolo + passi originali:
+// se la procedura viene modificata l'impronta cambia e la guida si costruisce dal testo originale.
+let GUIDE={};
+const fpProc=p=>{const s=p.title+'\n'+p.steps.join('\n');let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(36)};
+async function loadGuide(){
+  try{const r=await fetch('guide.json?v='+APPV,{cache:'no-cache'});if(r.ok){const d=await r.json();if(d&&d.procs&&JSON.stringify(d.procs)!==JSON.stringify(GUIDE)){GUIDE=d.procs;dbSet('guide',GUIDE);if(view.name==='motor'||view.name==='guide')render()}}}catch{}
+}
+function autoScreen(s,i){
+  const ks=[...new Set(s.match(/[▲■▼]/g)||[])],x=s.match(/\b(\d+)\s+(movimenti|movimento|secondi|secondo|impulsi|impulso|volte|minuti)\b/i);
+  const sc={t:s,o:[i+1],auto:true};
+  if(ks.length===2&&/insieme/i.test(s))sc.k=ks.join('+');else if(ks.length===1&&/prem|impuls/i.test(s))sc.k=ks[0];
+  if(x)sc.x=x[0];
+  if(/annull|\bnon\b|sempre|importante|attenzione|pericolo/i.test(s))sc.hot=true;
+  return sc;
+}
+function guideFor(p){const g=GUIDE[fpProc(p)];return g&&Array.isArray(g.screens)?{screens:g.screens,simple:true}:{screens:p.steps.map(autoScreen),simple:false}}
+const keyCls={'▲':'u','■':'n','▼':'d'};
+function keysH(k){
+  const chip=c=>`<span class="gk ${keyCls[c]||''}">${esc(c)}</span>`;
+  if(k.includes('+'))return k.split('+').map(chip).join('<span class="gplus">+<br>insieme</span>');
+  if(k.includes('|'))return k.split('|').map(chip).join('<span class="gplus">oppure</span>');
+  return k.split(/\s+/).filter(Boolean).map(chip).join('');
+}
+function openGuide(pid){go('guide',{id:view.id,pid,i:0})}
+function renderGuide(hd,app){
+  const m=motors.find(x=>x.id===view.id),p=m&&m.procs.find(x=>x.id===view.pid);if(!p)return go('list');
+  const g=guideFor(p),n=g.screens.length,i=Math.max(0,Math.min(view.i||0,n-1)),sc=g.screens[i],last=i===n-1;
+  const canc=g.screens.findIndex(x=>x.cancel);
+  hd.innerHTML=`<div class="gtop"><button class="back" onclick="openMotor('${m.id}')">✕ Chiudi</button><h1>${esc(p.title)}</h1></div>
+  <div class="gstep">Passo ${i+1} di ${n}${sc.info?'<small>informazione</small>':''}</div><div class="gbar"><i style="width:${Math.round((i+1)/n*100)}%"></i></div>`;
+  const top=sc.k?`<div class="gkeys">${keysH(sc.k)}</div>`:(sc.icon?`<div class="gic">${esc(sc.icon)}</div>`:'');
+  app.innerHTML=`<div class="gcard${sc.info?' inf':''}" id="gcard">${top}
+    ${sc.x?`<div class="gx">${esc(sc.x)}</div>`:''}
+    <div class="gt" style="${sc.auto?'font-size:20px;font-weight:600':''}">${stepH(sc.t)}</div>
+    ${sc.sub?`<div class="gsub">${stepH(sc.sub)}</div>`:''}
+    ${sc.list?`<ul class="glist">${sc.list.map(x=>`<li>${stepH(x)}</li>`).join('')}</ul>`:''}
+    ${sc.see?`<div class="gsee"><b>👀</b><span>${stepH(sc.see)}</span></div>`:''}
+    ${sc.warn?`<div class="gwarn"><b>⚠</b><span>${stepH(sc.warn)}</span></div>`:''}
+    ${sc.hot&&!sc.warn?`<div class="gwarn"><b>⚠</b><span>Leggi con attenzione.</span></div>`:''}
+  </div>
+  ${g.simple?`<details class="gorig"><summary>Testo originale di questo passo</summary>${(sc.o||[]).map(k=>`<p>${k}. ${stepH(p.steps[k-1]||'')}</p>`).join('')}</details>`:''}
+  ${canc>=0&&canc!==i?`<button class="gcan" onclick="guideTo(${canc})">⟲ Come si annulla</button>`:''}
+  <div class="gnav"><button onclick="guideTo(${i-1})" ${i===0?'disabled style="opacity:.35"':''}>‹ Indietro</button><button class="p" onclick="${last?`guideEnd()`:`guideTo(${i+1})`}">${last?'✓ Fine':'Avanti ›'}</button></div>`;
+  if(i===0)log('guida',p.id);
+  view.n=n;
+}
+// scorrere col dito a sinistra/destra = Avanti/Indietro (solo nella guida)
+let gsx=null,gsy=null;
+document.addEventListener('touchstart',e=>{if(view.name!=='guide'||e.target.closest('.gnav'))return gsx=null;gsx=e.touches[0].clientX;gsy=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchend',e=>{
+  if(view.name!=='guide'||gsx===null)return;
+  const dx=e.changedTouches[0].clientX-gsx,dy=e.changedTouches[0].clientY-gsy;gsx=null;
+  if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5){const i=view.i||0;if(dx<0&&i<(view.n||1)-1)guideTo(i+1);else if(dx>0&&i>0)guideTo(i-1)}
+},{passive:true});
+function guideTo(i){if(i<0)return;view.i=i;render();scrollTo(0,0)}
+function guideEnd(){const id=view.id;log('guida_finita',view.pid);toast('Procedura completata');openMotor(id)}
 function pickPdf(){$('pdfIn').click()}
 async function openPdf(){
   const f=await dbGet('pdf:'+view.id);if(!f)return toast('PDF non trovato');
@@ -838,6 +934,7 @@ async function endTut(){cfg.tutDone=true;await saveCfg();go('list')}
   payslips=(await dbGet('payslips'))||[];slipData=(await dbGet('slipData'))||{};reports=(await dbGet('reports'))||[];
   hoursData={...hoursData,...((await dbGet('hours'))||{})};
   inbox=(await dbGet('inbox'))||[];
+  GUIDE=(await dbGet('guide'))||{};
   const hm=location.hash.match(/[#&]k=([^&]+)/);
   if(hm){cfg.sharedToken=decodeURIComponent(hm[1]);history.replaceState(null,'',location.pathname+location.search);await saveCfg();toast('App collegata ai colleghi')}
   if(cfg.personal===undefined){cfg.personal=!!(cfg.token||Object.keys(hoursData.days||{}).length||payslips.length);await saveCfg()}
@@ -845,6 +942,7 @@ async function endTut(){cfg.tutDone=true;await saveCfg();go('list')}
   if(location.hash==='#inbox'){view={name:'inbox'};history.replaceState(null,'',location.pathname+location.search)}
   log('apertura');
   render();
+  loadGuide();
   if(cfg.token){pullUpdates().then(()=>schedulePush())}
   if(cfg.sharedToken)pullShared();
   if('serviceWorker' in navigator){
