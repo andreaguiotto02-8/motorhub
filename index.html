@@ -3,154 +3,322 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#111418">
+<meta name="theme-color" content="#0b0e13">
+<meta name="color-scheme" content="dark">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>MotorHub</title>
+<style>html{background:#0b0e13;color-scheme:dark}body{background:#0b0e13}</style>
 <style>
-:root{--bg:#111418;--card:#1b2027;--card2:#242b34;--txt:#eef1f5;--mut:#8b96a5;--acc:#ff7a1a;--ok:#3ecf8e;--red:#ff5d5d}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:90px}
-header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 14px 8px;border-bottom:1px solid #232a33}
-.top{display:flex;align-items:center;gap:10px}
-h1{font-size:20px;margin:0;flex:1}
-h1 b{color:var(--acc)}
-h1 .v{font-size:11px;font-weight:400;color:var(--mut);margin-left:6px}
-button{font:inherit;color:var(--txt);background:var(--card2);border:0;border-radius:12px;padding:12px 16px;cursor:pointer}
-button.p{background:var(--acc);color:#111;font-weight:700}
-button.d{color:var(--red)}
-button.s{padding:8px 12px;font-size:14px}
-input,textarea,select{width:100%;font:inherit;color:var(--txt);background:var(--card);border:1px solid #2c3541;border-radius:12px;padding:12px;margin:4px 0 10px}
+/* =====================================================================
+   STILE COMUNE DELLE APP DI OTTO  -  design.css  (v1, 01/12/2026)
+   Base: programma Simapex per PC (simapex/web/app.css).
+   Dal telefono (Ottoshots) prende solo: misure al tocco, barra in basso,
+   margini sicuri dello schermo.
+   Incolla questo file (o il blocco :root) in testa al CSS di una pagina.
+   Guida completa: DESIGN.md
+   ===================================================================== */
+
+:root{
+  /* --- Sfondi e superfici (dal piu' scuro al piu' chiaro) --- */
+  --bg:#0b0e13;          /* sfondo pagina */
+  --pan2:#10141b;        /* campi di testo, gomme/tessere interne */
+  --track:#0d1117;       /* fondo di barre di avanzamento e indicatori */
+  --top:#0e1218;         /* barra in alto (PC) */
+  --pan:#141922;         /* schede (card) */
+  --hover:#1a212d;       /* riga al passaggio del mouse */
+  --sel:#1d2430;         /* riga/voce selezionata */
+  --pop:#1c2330;         /* finestrelle a comparsa */
+  --btn:#222a37;         /* bottone normale */
+  --pill:#2a3140;        /* etichette a pillola */
+  --neutro:#444c5a;      /* pallini "non ancora controllato" */
+  --line:#262d3a;        /* bordi e separatori */
+
+  /* --- Testo --- */
+  --tx:#eef1f6;          /* testo principale */
+  --mu:#8f9aae;          /* testo secondario, etichette, unita' di misura */
+  --on-ac:#ffffff;       /* testo sopra l'arancione */
+
+  /* --- Colore di marca e colori di stato --- */
+  --ac:#ff5a1f;          /* ARANCIONE SIMAPEX: azione principale, voce attiva */
+  --ok:#2ecc71;          /* verde: tutto bene / meglio */
+  --ko:#ff4d4d;          /* rosso: problema / peggio */
+  --bl:#4aa3ff;          /* blu: informazione / freddo */
+  --ye:#ffc233;          /* giallo: attenzione / caldo */
+
+  /* --- Fondi scuri dei colori di stato (per bottoni, avvisi, esiti) --- */
+  --ok-bg:#12391f;  --ok-line:#1f6b3b;  --ok-tx:#8be0a8;
+  --ko-bg:#3d1717;  --ko-line:#7a2a2a;  --ko-tx:#ffb4b4;
+  --ac-bg:#2b1a10;  --ac-bg2:#3b2410;              /* banner arancione */
+  --al-bg:#3a1010;  --al:#e5332a;                  /* avviso urgente e badge */
+
+  /* --- Raggi degli angoli --- */
+  --r-xs:4px;     /* indicatori sottili */
+  --r-s:8px;      /* campi di testo, voci del menu */
+  --r-m:10px;     /* bottoni, righe di lista, barre */
+  --r-l:12px;     /* finestrelle, tessere interne */
+  --r-xl:14px;    /* schede */
+  --r-xxl:20px;   /* grandi avvisi in sovrimpressione */
+  --r-pill:99px;  /* pillole */
+
+  /* --- Spaziature (scala unica) --- */
+  --s-1:4px;  --s-2:8px;  --s-3:10px;  --s-4:12px;  --s-5:16px;  --s-6:20px;  --s-7:28px;
+
+  /* --- Ombre (poche: le schede NON hanno ombra, solo bordo) --- */
+  --sh-pop:0 10px 40px #000a;                 /* finestrelle */
+  --sh-alert:0 0 60px #f00a;                  /* avviso enorme in pista */
+  --velo:rgba(0,0,0,.8);                       /* fondo dietro le finestre */
+
+  /* --- Caratteri --- */
+  --font:system-ui,"Segoe UI",Arial,sans-serif;
+  --fs-pc:clamp(15px,1.15vw,22px);  /* PC: cresce con lo schermo */
+  --fs-tel:16px;                    /* telefono: mai sotto 16px */
+  --lh:1.4;
+
+  /* --- Tocco (telefono) --- */
+  --tap:48px;          /* altezza minima di qualsiasi cosa si tocca */
+  --tap-pri:52px;      /* bottone principale */
+  --barra-h:64px;      /* barra in basso */
+
+  color-scheme:dark;
+}
+
+/* ---------------- Base ---------------- */
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:var(--fs-pc)/var(--lh) var(--font)}
+@media (max-width:900px){body{font-size:var(--fs-tel)}}
+.mu{color:var(--mu)}
+.num{font-variant-numeric:tabular-nums}
+.logo{font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.cg{color:var(--mu);font-size:.85em;text-transform:uppercase;letter-spacing:.06em;margin:.8em 0 .2em}
+
+/* ---------------- Scheda ---------------- */
+.card{background:var(--pan);border:1px solid var(--line);border-radius:var(--r-xl);padding:.8em 1em;margin-bottom:.7em}
+.card h2{margin:0 0 .4em;font-size:1.05em}
+
+/* ---------------- Bottoni ---------------- */
+button{font:inherit;color:var(--tx);background:var(--btn);border:1px solid var(--line);border-radius:var(--r-m);padding:.45em .9em;cursor:pointer}
+button.pri{background:var(--ac);border-color:var(--ac);color:var(--on-ac);font-weight:700}
+button.ok{background:var(--ok-bg);border-color:var(--ok-line)}
+button.ko{background:var(--ko-bg);border-color:var(--ko-line)}
+button.grande{padding:1em 1.4em;font-size:1.1em}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+@media (max-width:900px){button{min-height:var(--tap)}button.pri{min-height:var(--tap-pri)}}
+
+/* ---------------- Campi ---------------- */
+input,select,textarea{font:inherit;color:var(--tx);background:var(--pan2);border:1px solid var(--line);border-radius:var(--r-s);padding:.45em .6em;min-width:0}
+@media (max-width:900px){input,select{min-height:var(--tap)}}
+
+/* ---------------- Pillola ---------------- */
+.pill{display:inline-block;padding:.15em .7em;border-radius:var(--r-pill);font-size:.8em;background:var(--pill);color:var(--tx)}
+.pill.on{background:var(--ok-bg);color:var(--ok)}
+
+/* ---------------- Barra in alto (PC) ---------------- */
+header.top{display:flex;gap:.6em;align-items:center;padding:.4em .8em;background:var(--top);border-bottom:1px solid var(--line)}
+header.top nav{display:flex;gap:.3em}
+header.top nav button{border:0;background:transparent;color:var(--mu);border-radius:var(--r-s);padding:.4em .9em}
+header.top nav button.act{background:var(--ac);color:var(--on-ac)}
+
+/* ---------------- Barra in basso (telefono) ---------------- */
+nav.barra{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;gap:2px;
+  background:color-mix(in srgb,var(--top) 88%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  border-top:1px solid var(--line);
+  padding:6px max(10px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+nav.barra .tab{flex:1;position:relative;min-height:56px;border:0;background:transparent;border-radius:var(--r-m);
+  color:var(--mu);font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav.barra .tab svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav.barra .tab[aria-current="page"]{color:var(--ac)}
+nav.barra .tab[aria-current="page"] svg{stroke-width:2.4}
+.badge{display:inline-block;min-width:1.4em;padding:0 .35em;border-radius:1em;background:var(--al);color:#fff;font-style:normal;font-size:.8em;font-weight:700;text-align:center}
+nav.barra .tab .badge{position:absolute;top:4px;left:calc(50% + 8px)}
+
+/* ---------------- Avvisi ---------------- */
+.banner{background:var(--ac-bg);border:1px solid var(--ac);border-radius:var(--r-m);padding:.5em .8em}   /* informativo: c'e' qualcosa di nuovo */
+.banner.ok{background:var(--ok-bg);border-color:var(--ok-line);color:var(--ok-tx)}                          /* esito positivo */
+.banner.avviso{background:var(--al-bg);border:0;border-bottom:2px solid var(--al);border-radius:0;color:#fff;font-size:1.1em;padding:.6em 1em} /* urgente, a tutta larghezza */
+.esito{font-size:1.4em;font-weight:700;padding:.5em .8em;border-radius:var(--r-l);background:var(--btn)}
+.esito.ok{background:var(--ok-bg);color:var(--ok-tx)}.esito.ko{background:var(--ko-bg);color:var(--ko-tx)}
+
+/* ---------------- Finestra "Novita'" ---------------- */
+.velo{position:fixed;inset:0;background:var(--velo);z-index:50;display:flex;align-items:center;justify-content:center}
+.velo[hidden]{display:none}
+.velo .card{max-width:34em;margin:1em;max-height:88vh;display:flex;flex-direction:column;overflow:hidden}
+.velo ul{overflow-y:auto;flex:1 1 auto;min-height:0;margin:8px 0}
+.velo li{margin:.5em 0;font-size:1.1em}
+.velo .pri{flex:0 0 auto}
+
+/* ---------------- Liste e tabelle ---------------- */
+.cr{display:flex;justify-content:space-between;gap:1em;padding:.35em .1em;border-bottom:1px solid var(--line)}
+.cr span{color:var(--mu);white-space:nowrap}
+.lista .voce{padding:.5em;border-radius:var(--r-m);border:1px solid transparent;cursor:pointer}
+.lista .voce:hover{background:var(--hover)}
+.lista .voce.act{border-color:var(--ac);background:var(--sel)}
+table{width:100%;border-collapse:collapse;font-size:.9em}
+td,th{text-align:left;padding:.3em .4em;border-bottom:1px solid var(--line)}
+
+/* ---------------- Barra di avanzamento ---------------- */
+.prog{height:6px;background:var(--track);border:1px solid var(--line);border-radius:var(--r-m);overflow:hidden}
+.prog>i{display:block;height:100%;background:var(--ac)}
+
+
+/* =====================================================================
+   VERSIONE 2 (02/12/2026) - SOLO AGGIUNTE, nulla sopra e' cambiato
+   ===================================================================== */
+.block{display:flex;align-items:center;justify-content:center;width:100%;margin-top:10px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btns button{flex:1;min-width:110px}
+.chip{border-radius:var(--r-pill);padding:.4em .9em;font-size:.9em;background:var(--pan2)}
+.chip.on{background:var(--ac);border-color:var(--ac);color:var(--on-ac);font-weight:700}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}      /* colore scelto dall'utente: solo come puntino */
+/* spunta "fatto": area 48px, cerchio 28px */
+.chk{flex:none;width:48px;min-height:48px;padding:0;border:0;background:none;position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#fff}
+.chk::before{content:"";position:absolute;z-index:-1;width:28px;height:28px;border-radius:50%;border:2px solid var(--neutro);background:var(--pan2)}
+.chk.on::before{background:var(--ok);border-color:var(--ok)}
+/* voci che si aprono */
+details.det{background:var(--pan);border:1px solid var(--line);border-radius:var(--r-xl);margin:0 0 10px;padding:0 1em}
+details.det>summary{cursor:pointer;min-height:var(--tap);display:flex;align-items:center;font-weight:700;list-style:none}
+details.det>summary::-webkit-details-marker{display:none}
+details.det>summary::after{content:"\203A";margin-left:auto;color:var(--mu);font-size:1.4em;transition:transform .15s}
+details.det[open]>summary::after{transform:rotate(90deg)}
+details.det[open]{padding-bottom:12px}
+
+/* ===================== MotorHub: parte propria dell'app (sopra c'e' design.css) ===================== */
+*{-webkit-tap-highlight-color:transparent}
+body{padding-bottom:calc(var(--barra-h) + 28px + env(safe-area-inset-bottom))}
+@media (min-width:901px){body{padding-bottom:90px}nav.barra{display:none}}
+@media (max-width:900px){header.top nav{display:none}}
+nav.barra[hidden]{display:none}
+#hd{position:sticky;top:0;z-index:5;background:var(--bg)}
+header.top{padding-top:max(.4em,env(safe-area-inset-top))}
+header.top nav{margin-left:auto}
+.sub{display:flex;align-items:center;gap:8px;padding:6px 14px;border-bottom:1px solid var(--line);max-width:720px;margin:0 auto}
+.sub b{flex:1;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:capitalize}
+.back{background:none;border-color:transparent;color:var(--mu)}
+main{max-width:720px;margin:0 auto;padding:12px 14px}
+input,textarea,select{width:100%;margin:4px 0 10px}
+input[type=checkbox]{width:auto}
 textarea{min-height:130px;resize:vertical}
-label{font-size:13px;color:var(--mut)}
-#q{margin:10px 0 6px}
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
-.chip{flex:none;padding:8px 14px;border-radius:20px;background:var(--card);color:var(--mut);font-size:14px}
-.chip.on{background:var(--acc);color:#111;font-weight:700}
-main{padding:12px 14px}
-.item{background:var(--card);border-radius:14px;padding:14px;margin-bottom:10px}
-.item .m{font-weight:700;font-size:17px}
-.item .b{color:var(--mut);font-size:14px}
-.tag{display:inline-block;font-size:12px;background:var(--card2);color:var(--mut);border-radius:8px;padding:2px 8px;margin:6px 6px 0 0}
-.tag.pdf{color:var(--acc)}
-.empty{text-align:center;color:var(--mut);margin-top:50px}
-.proc{background:var(--card);border-radius:14px;margin-bottom:10px;overflow:hidden}
-.proc summary{padding:14px;font-weight:700;cursor:pointer;list-style:none}
+label{font-size:.85em;color:var(--mu)}
+#q{margin:2px 0 6px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}
+.chip{flex:none;cursor:pointer;border:1px solid var(--line);color:var(--mu);min-height:40px;display:flex;align-items:center}
+.chip.on{color:var(--on-ac)}
+.item{background:var(--pan);border:1px solid var(--line);border-radius:var(--r-xl);padding:12px 14px;margin-bottom:10px;cursor:pointer}
+.item .m{font-weight:700}
+.item .b{color:var(--mu);font-size:.9em}
+.item .pill{margin:6px 6px 0 0}
+.empty{text-align:center;color:var(--mu);margin-top:50px}
+h2{font-size:1.05em;font-weight:700;margin:16px 0 8px}
+.note{color:var(--mu);font-size:.9em;white-space:pre-wrap}
+.nt{white-space:pre-wrap;word-break:break-word;margin-top:6px}
+.row,.btns{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1;min-width:110px}
+.fab{position:fixed;right:16px;z-index:4;bottom:calc(var(--barra-h) + 14px + env(safe-area-inset-bottom));border-radius:var(--r-pill);padding:.8em 1.4em;min-height:var(--tap-pri);box-shadow:var(--sh-pop)}
+@media (min-width:901px){.fab{bottom:20px}}
+.banner{margin:8px 0;font-size:.9em}
+/* procedure */
+.proc{background:var(--pan);border:1px solid var(--line);border-radius:var(--r-xl);margin-bottom:10px;overflow:hidden}
+.proc summary{display:flex;align-items:center;gap:4px;min-height:var(--tap);padding:4px 6px 4px 14px;font-weight:700;cursor:pointer;list-style:none}
 .proc summary::-webkit-details-marker{display:none}
-.proc summary:after{content:"▾";float:right;color:var(--mut)}
-.proc[open] summary:after{content:"▴"}
-.proc ol{margin:0;padding:0 14px 6px 38px}
+.proc summary .t{flex:1;min-width:0}
+.proc summary::after{content:"\203A";color:var(--mu);font-size:1.4em;padding:0 8px;transition:transform .15s}
+.proc[open] summary::after{transform:rotate(90deg)}
+.star{flex:none;width:44px;text-align:center;font-size:22px;color:var(--mu);padding:8px 0;cursor:pointer}
+.star.on{color:var(--ye)}
+.go{flex:none;min-width:48px;padding:0;font-size:1.1em}
+.olab{font-size:.75em;color:var(--mu);padding:2px 14px 0;text-transform:uppercase;letter-spacing:.06em}
 .proc ol{counter-reset:st;list-style:none;margin:0;padding:0 14px 8px}
-.proc li{counter-increment:st;position:relative;padding:10px 0 10px 40px;font-size:17px;line-height:1.35;border-top:1px solid #232a33}
-.proc li:before{content:counter(st);position:absolute;left:0;top:10px;width:28px;height:28px;border-radius:50%;background:var(--card2);color:var(--acc);font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center}
-.k{display:inline-block;min-width:22px;text-align:center;border-radius:6px;padding:0 4px;font-weight:700;background:var(--card2)}
-.k.u{color:#4ade80}.k.n{color:#fbbf24}.k.d{color:#f87171}
-.proc .act{padding:6px 14px 12px}
-.srch{width:100%;margin:8px 0 12px}
-.proc summary{position:relative;padding-right:84px}
-.proc summary:after{position:absolute;right:16px;top:14px;float:none}
-.star{position:absolute;right:44px;top:8px;font-size:22px;color:var(--mut);padding:4px 8px}
-.star.on{color:#fbbf24}
-.proc .act{display:flex;gap:8px;padding:8px 14px 14px}
-.row{display:flex;gap:8px}
-.row>*{flex:1}
-h2{font-size:18px;margin:16px 0 8px}
-.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));box-shadow:0 4px 14px #0008;border-radius:30px;padding:16px 22px}
-.note{color:var(--mut);font-size:14px;white-space:pre-wrap}
-.back{background:none;padding:8px 4px;color:var(--acc)}
-.banner{background:#3a2a12;color:#ffb36b;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px}
-.banner.ok{background:#12301f;color:#7ee2b0}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
-.card{background:var(--card);border-radius:14px;padding:12px;text-align:center}
-.card .v{font-size:22px;font-weight:700}
-.card .l{font-size:12px;color:var(--mut)}
-.card.ot .v{color:var(--acc)}
+.proc li{counter-increment:st;position:relative;padding:10px 0 10px 40px;line-height:1.35;border-top:1px solid var(--line)}
+.proc li:before{content:counter(st);position:absolute;left:0;top:10px;width:28px;height:28px;border-radius:50%;background:var(--pan2);border:1px solid var(--line);font-weight:700;font-size:.9em;display:flex;align-items:center;justify-content:center}
+.k{display:inline-block;min-width:22px;text-align:center;border-radius:6px;padding:0 4px;font-weight:700;background:var(--pan2)}
+.k.u{color:var(--ok)}.k.n{color:var(--ye)}.k.d{color:var(--ko)}
+.proc .act{display:flex;gap:8px;flex-wrap:wrap;padding:8px 14px 14px}
+.srch{margin:8px 0 12px}
+/* orari */
 .mnav{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
 .mnav b{text-transform:capitalize}
-.wk{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin:14px 2px 6px}
-.wk b{color:var(--acc)}
-.day{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:12px;padding:12px;margin-bottom:6px}
-.day .dd{width:54px;font-weight:700}
-.day .dd small{display:block;color:var(--mut);font-weight:400;font-size:12px;text-transform:capitalize}
-.day .tt{flex:1;font-size:14px;color:var(--mut)}
-.day .hh{font-weight:700;text-align:right}
-.day .hh small{display:block;color:var(--acc);font-size:12px}
-.it{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-top:1px solid #232a33}
-.it .l{flex:1;color:var(--mut);font-size:14px}
-.it b{text-align:right}
-.it .rp{color:var(--mut);padding:0 4px;cursor:pointer}
-.sec{background:var(--card);border-radius:14px;margin-bottom:10px;overflow:hidden}
-.sec h3{margin:0;padding:12px;font-size:15px;color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
 .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}
+.stat{background:var(--pan);border:1px solid var(--line);border-radius:var(--r-xl);padding:12px;text-align:center}
+.stat .v{font-size:1.4em;font-weight:800;font-variant-numeric:tabular-nums}
+.stat .l{font-size:.75em;color:var(--mu)}
+.stat.ot .v{color:var(--ye)}
+.wk{display:flex;justify-content:space-between;font-size:.85em;color:var(--mu);margin:14px 2px 6px;font-variant-numeric:tabular-nums}
+.wk b{color:var(--ye)}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0}
-.dh{text-align:center;font-size:11px;color:var(--mut);padding:2px 0}
-.cl{background:var(--card);border-radius:10px;min-height:70px;padding:5px 1px;text-align:center;cursor:pointer}
+.dh{text-align:center;font-size:.7em;color:var(--mu);padding:2px 0}
+.cl{background:var(--pan);border:1px solid transparent;border-radius:var(--r-m);min-height:70px;padding:5px 1px;text-align:center;cursor:pointer}
 .cl.bl{background:none;cursor:default}
-.cl .n{font-size:13px;color:var(--mut);margin-bottom:2px}
-.cl .t{font-size:11px;line-height:1.3}
-.cl.ok{background:#1f2a22}
-.cl.ok .n{color:var(--txt);font-weight:700}
-.cl.fs .n{color:var(--red)}
-.nt{white-space:pre-wrap;word-break:break-word;margin-top:6px;font-size:15px}
-.cl.pt{background:#2d2616;border:1px dashed var(--acc)}
-.cl.pt .n{color:var(--txt);font-weight:700}
-.cl.td{outline:2px solid var(--acc)}
-.tm .x{width:44px;font-size:16px;color:var(--mut)}
+.cl .n{font-size:.8em;color:var(--mu);margin-bottom:2px}
+.cl .t{font-size:.7em;line-height:1.3;font-variant-numeric:tabular-nums}
+.cl.ok{background:var(--ok-bg)}
+.cl.ok .n{color:var(--tx);font-weight:700}
+.cl.fs .n{color:var(--ko)}
+.cl.pt{background:var(--ac-bg);border:1px dashed var(--ac)}
+.cl.pt .n{color:var(--tx);font-weight:700}
+.cl.td{outline:2px solid var(--ac)}
+/* buste */
+.sec{background:var(--pan);border:1px solid var(--line);border-radius:var(--r-xl);margin-bottom:10px;overflow:hidden}
+.sec h3{margin:0;padding:12px;font-size:.85em;color:var(--mu);text-transform:uppercase;letter-spacing:.06em}
+.it{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-top:1px solid var(--line)}
+.it .l{flex:1;color:var(--mu);font-size:.9em}
+.it b{text-align:right;font-variant-numeric:tabular-nums}
+.it .rp{color:var(--mu);padding:0 4px;cursor:pointer}
+/* pannello del giorno */
 #sheet{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end}
-#sheet .bk{position:absolute;inset:0;background:#000a}
-#sheet .pn{position:relative;background:var(--card);border-radius:20px 20px 0 0;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
-#sheet .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:18px}
+#sheet .bk{position:absolute;inset:0;background:var(--velo)}
+#sheet .pn{position:relative;background:var(--pop);border:1px solid var(--line);border-radius:var(--r-xxl) var(--r-xxl) 0 0;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto;max-width:720px;width:100%;margin:0 auto;box-shadow:var(--sh-pop)}
+#sheet .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:1.1em}
 .tm{display:flex;align-items:center;gap:8px;margin:4px 0 12px}
-.tm button{width:52px;padding:12px 0;font-size:22px;flex:none}
-.tm input{text-align:center;font-size:22px;margin:0;flex:1;min-width:0}
-.kv{display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid #2c3541}
-.kv span{color:var(--mut)}
-#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ok);color:#111;padding:10px 16px;border-radius:12px;font-weight:700;display:none;z-index:9}
-/* pulsanti più grandi, comodi con una mano */
-button{min-height:48px}
-button.s{min-height:44px;padding:10px 14px}
-.back{min-height:44px;font-size:17px}
-.fab{padding:18px 26px;font-size:18px}
-.chip{padding:10px 16px}
-.star{padding:8px 10px}
+.tm button{width:52px;padding:0;font-size:1.3em;flex:none}
+.tm input{text-align:center;font-size:1.3em;margin:0;flex:1;min-width:0}
+.tm .x{width:44px;color:var(--mu)}
+.kv{display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.kv span{color:var(--mu)}
+#toast{position:fixed;left:50%;bottom:calc(var(--barra-h) + 24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ok-bg);border:1px solid var(--ok-line);color:var(--ok-tx);padding:10px 16px;border-radius:var(--r-l);font-weight:700;display:none;z-index:60;max-width:90vw;text-align:center}
+@media (min-width:901px){#toast{bottom:24px}}
 /* guida passo passo */
-.gbtn{width:100%;margin:4px 0 10px;font-size:18px;min-height:56px}
-.olab{font-size:12px;color:var(--mut);padding:2px 14px 0;text-transform:uppercase;letter-spacing:.04em}
+.gwrap{padding:10px 14px 8px;border-bottom:1px solid var(--line);max-width:720px;margin:0 auto}
 .gtop{display:flex;align-items:center;gap:8px}
-.gtop h1{font-size:15px;color:var(--mut);font-weight:600;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gstep{font-size:20px;font-weight:800;margin:8px 0 6px}
-.gstep small{color:var(--mut);font-weight:400;font-size:15px;margin-left:6px}
-.gbar{height:8px;background:var(--card2);border-radius:4px;overflow:hidden}
-.gbar i{display:block;height:100%;background:var(--acc);border-radius:4px;transition:width .2s}
-.gcard{background:var(--card);border-radius:18px;padding:22px 18px;margin-top:10px;text-align:center}
-.gcard.inf{background:#1a2230}
+.gtop h1{font-size:.95em;color:var(--mu);font-weight:600;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0;flex:1}
+.gstep{font-size:1.25em;font-weight:800;margin:8px 0 6px}
+.gstep small{color:var(--mu);font-weight:400;font-size:.75em;margin-left:6px}
+.gcard{background:var(--pan);border:1px solid var(--line);border-radius:var(--r-xl);padding:22px 18px;margin-top:10px;text-align:center}
+.gcard.inf{background:var(--pan2)}
 .gkeys{display:flex;justify-content:center;align-items:center;gap:10px;margin:4px 0 14px;flex-wrap:wrap}
-.gk{width:76px;height:76px;border-radius:18px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:800;box-shadow:inset 0 -4px 0 #0005}
-.gk.u{color:#4ade80}.gk.n{color:#fbbf24}.gk.d{color:#f87171}
-.gplus{font-size:15px;color:var(--mut);font-weight:700;text-align:center;line-height:1.1}
+.gk{width:76px;height:76px;border-radius:var(--r-xl);background:var(--btn);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:800}
+.gk.u{color:var(--ok)}.gk.n{color:var(--ye)}.gk.d{color:var(--ko)}
+.gplus{font-size:.95em;color:var(--mu);font-weight:700;text-align:center;line-height:1.1}
 .gic{font-size:54px;line-height:1;margin:2px 0 14px}
-.gx{display:inline-block;background:var(--acc);color:#111;font-weight:800;font-size:24px;border-radius:14px;padding:6px 16px;margin-bottom:14px}
-.gt{font-size:23px;font-weight:700;line-height:1.3}
-.gsub{font-size:17px;color:var(--mut);margin-top:10px;line-height:1.35}
+.gx{display:inline-block;background:var(--ac);color:var(--on-ac);font-weight:800;font-size:1.5em;border-radius:var(--r-xl);padding:6px 16px;margin-bottom:14px}
+.gt{font-size:1.45em;font-weight:700;line-height:1.3}
+.gsub{font-size:1.05em;color:var(--mu);margin-top:10px;line-height:1.35}
 .glist{text-align:left;margin:14px 0 0;padding:0;list-style:none}
-.glist li{background:var(--card2);border-radius:10px;padding:10px 12px;margin-top:6px;font-size:17px}
-.gsee{display:flex;gap:10px;align-items:flex-start;text-align:left;background:#12301f;color:#9ff0c6;border-radius:14px;padding:12px 14px;margin-top:16px;font-size:17px;line-height:1.35}
-.gwarn{display:flex;gap:10px;align-items:flex-start;text-align:left;background:#3a1717;color:#ffb0b0;border:2px solid #ff5d5d;border-radius:14px;padding:12px 14px;margin-top:14px;font-size:17px;line-height:1.35;font-weight:600}
-.gsee b,.gwarn b{font-size:20px;line-height:1.1}
-.gorig{margin-top:14px;background:var(--card);border-radius:12px;padding:0 12px;font-size:15px;color:var(--mut)}
+.glist li{background:var(--pan2);border-radius:var(--r-m);padding:10px 12px;margin-top:6px;font-size:1.05em}
+.gsee,.gwarn{display:flex;gap:10px;align-items:flex-start;text-align:left;border-radius:var(--r-xl);padding:12px 14px;margin-top:14px;font-size:1.05em;line-height:1.35}
+.gsee{background:var(--ok-bg);border:1px solid var(--ok-line);color:var(--ok-tx)}
+.gwarn{background:var(--ko-bg);border:1px solid var(--ko-line);color:var(--ko-tx);font-weight:600}
+.gsee b,.gwarn b{font-size:1.25em;line-height:1.1}
+.gorig{margin-top:14px;background:var(--pan);border:1px solid var(--line);border-radius:var(--r-l);padding:0 12px;font-size:.95em;color:var(--mu)}
 .gorig summary{padding:12px 0;cursor:pointer}
-.gorig p{margin:0 0 12px;color:var(--txt)}
-.gnav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;gap:10px;padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid #232a33}
-.gnav button{flex:1;min-height:66px;font-size:20px;font-weight:700;border-radius:16px}
-.gnav button.p{flex:1.6}
-.gcan{width:100%;margin-top:12px;background:none;border:1px solid #3a4452;color:var(--mut)}
+.gorig p{margin:0 0 12px;color:var(--tx)}
+.gnav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;gap:10px;padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:var(--top);border-top:1px solid var(--line)}
+.gnav button{flex:1;min-height:66px;font-size:1.25em;font-weight:700;border-radius:var(--r-m)}
+.gnav button.pri{flex:1.6}
+.gcan{width:100%;margin-top:12px;background:none;color:var(--mu)}
 </style>
 </head>
 <body>
-<header id="hd"></header>
+<div id="hd"></div>
 <main id="app"></main>
 <div id="toast"></div>
+<nav class="barra" id="bar"></nav>
+<div class="velo" id="nov" hidden><div class="card"><h2>Novità <span class="mu" id="nov-v"></span></h2>
+<ul><li>Nuovo aspetto uguale alle altre app, con la barra in basso e il tasto ▶ per aprire subito la guida di ogni procedura.</li></ul>
+<button class="pri grande" onclick="closeNov()">Ok, ho capito</button></div></div>
 
 <script>
 // ---------- Archivio (IndexedDB) ----------
@@ -165,7 +333,7 @@ let view={name:'list'};   // list | motor | editMotor | editProc | menu
 let q='',brandF='';
 let cfg={token:'',expiry:'',status:null,lastSync:''};  // chiave, scadenza chiave, esito controllo automatico
 let usage=[];                                         // registro d'uso (ultimi 300 eventi)
-const REPO='andreaguiotto02-8/motorhub-data',REPO_S='andreaguiotto02-8/motorhub-condiviso',APPV='3.7',VAPID_PUB='BExWJxTdM5CP78JI06UP1iG3-F9NKVdNJZrRjlzuPNuyNQNDguUwbmalw8X-jER159cPCO_lUhOsSpbmHFL5i90';
+const REPO='andreaguiotto02-8/motorhub-data',REPO_S='andreaguiotto02-8/motorhub-condiviso',APPV='3.8',VAPID_PUB='BExWJxTdM5CP78JI06UP1iG3-F9NKVdNJZrRjlzuPNuyNQNDguUwbmalw8X-jER159cPCO_lUhOsSpbmHFL5i90';
 
 const save=async()=>{await dbSet('motors',motors);schedulePush()};
 const saveCfg=()=>dbSet('cfg',cfg);
@@ -178,7 +346,29 @@ const saveNotes=async()=>{await dbSet('notes',notes);schedulePush()};
 const saveSlips=async()=>{await dbSet('payslips',payslips);schedulePush()};
 const saveReports=async()=>{await dbSet('reports',reports);schedulePush()};
 const saveHours=async()=>{await dbSet('hours',hoursData);schedulePush()};
-const tabs=a=>`<div class="chips" style="margin-top:6px"><div class="chip ${a==='list'?'on':''}" onclick="go('list')">Motori</div>${cfg.personal?`<div class="chip ${a==='hours'?'on':''}" onclick="go('hours')">Orari</div><div class="chip ${a==='slips'?'on':''}" onclick="go('slips')">Buste</div>`:''}<div class="chip ${a==='notes'?'on':''}" onclick="go('notes')">Note</div></div>`;
+// ---------- Barra (PC: voci in alto; telefono: icone in basso) ----------
+const TABOF={list:'list',motor:'list',editMotor:'list',editProc:'list',hours:'hours',slips:'slips',slip:'slips',addSlip:'slips',notes:'notes',editNote:'notes',menu:'menu',inbox:'menu',report:'menu'};
+const ICON={
+ list:'<svg viewBox="0 0 24 24"><rect x="3" y="8" width="13" height="8" rx="2"/><path d="M16 10h3v4h-3M6 8V6h5v2"/></svg>',
+ hours:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+ slips:'<svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 13h5M10 17h5"/></svg>',
+ notes:'<svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg>',
+ menu:'<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'};
+function navItems(){return [['list','Motori'],...(cfg.personal?[['hours','Orari'],['slips','Buste']]:[]),['notes','Note'],['menu','Menu',inbox.length+sharedPending.length]]}
+function head(back,title,label){
+  const a=TABOF[view.name]||'',it=navItems();
+  $('hd').innerHTML=`<header class="top"><span class="logo">MotorHub</span><small class="mu">v${APPV}</small><nav>${it.map(([k,l])=>`<button class="${a===k?'act':''}" ${a===k?'aria-current="page"':''} onclick="go('${k}')">${l}</button>`).join('')}</nav></header>${back?`<div class="sub"><button class="back" onclick="${back}">‹ ${label||'Indietro'}</button><b>${title}</b></div>`:''}`;
+  $('bar').innerHTML=it.map(([k,l,n])=>`<button class="tab" ${a===k?'aria-current="page"':''} onclick="go('${k}')">${ICON[k]}${l}${n?`<i class="badge">${n}</i>`:''}</button>`).join('');
+}
+// voci che si aprono (si ricorda quali sono aperte)
+const openDet=new Set();
+const det=(id,t,body)=>`<details class="det" ${openDet.has(id)?'open':''} ontoggle="togDet('${id}',this.open)"><summary>${t}</summary>${body}</details>`;
+function togDet(id,o){o?openDet.add(id):openDet.delete(id)}
+// schermata Novità
+function showNov(){$('nov-v').textContent='v'+APPV;$('nov').hidden=false}
+function closeNov(){$('nov').hidden=true}
+addEventListener('keydown',e=>{if(!document.getElementById('nov').hidden&&(e.key==='Escape'||e.key==='Enter')){e.preventDefault();closeNov()}});
+document.getElementById('nov').addEventListener('click',e=>{if(e.target.id==='nov')closeNov()});
 const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const toMin=t=>{if(!t)return 0;const [h,m]=t.split(':').map(Number);return h*60+m};
 const dayMin=d=>d&&d.in&&d.out?Math.max(0,toMin(d.out)-toMin(d.in)-(+d.lunch||0)):0;
@@ -299,13 +489,14 @@ async function uploadPdf(id,f){
 }
 function daysLeft(){if(!cfg.expiry)return null;return Math.ceil((new Date(cfg.expiry+'T23:59:59')-new Date())/864e5)}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',1800)}
 const $=id=>document.getElementById(id);
 
 // ---------- Schermate ----------
 function render(){
   const hd=$('hd'),app=$('app');
+  $('bar').hidden=['guide','tutorial'].includes(view.name);
   if(!cfg.personal&&['hours','slips','slip','addSlip'].includes(view.name))view={name:'list'};
   if(view.name==='inbox') return renderInbox(hd,app);
   if(view.name==='tutorial') return renderTutorial(hd,app);
@@ -326,15 +517,14 @@ function render(){
 
 function renderList(hd,app){
   const brands=[...new Set(motors.map(m=>m.brand).filter(Boolean))].sort();
-  hd.innerHTML=`<div class="top"><h1>Motor<b>Hub</b><small class="v">v${APPV}</small></h1><button class="s" onclick="go('menu')">⋯</button></div>${tabs('list')}
-  <input id="q" type="search" placeholder="Cerca motore, marca o procedura…" value="${esc(q)}">
-  <div class="chips"><div class="chip ${brandF?'':'on'}" onclick="setBrand('')">Tutti</div>${brands.map(b=>`<div class="chip ${brandF===b?'on':''}" onclick="setBrand('${esc(b)}')">${esc(b)}</div>`).join('')}</div>`;
-  $('q').oninput=e=>{q=e.target.value;list()};
+  head();
   const dl=daysLeft();
   const warn=cfg.token&&dl!==null&&dl<=30?`<div class="banner" onclick="go('menu')">${dl<0?'La chiave di collegamento è scaduta.':'La chiave di collegamento scade tra '+dl+' giorni.'} Tocca qui per rinnovarla. Ricorda anche la chiave di Koalendario (archivio koalendario-data), che scade lo stesso giorno.</div>`:'';
   const nIn=inbox.length+sharedPending.length;const inb=nIn?`<div class="banner" onclick="go('inbox')">📥 Hai ${nIn} ${nIn===1?'motore ricevuto':'motori ricevuti'}. Tocca per vederli.</div>`:'';
-  const unl=!cfg.personal&&!cfg.sharedToken?`<div class="banner"><b>App non ancora collegata ai colleghi.</b><br>Copia il codice ricevuto su WhatsApp (tienilo premuto → Copia), poi tocca il pulsante.<br><button class="p" style="width:100%;margin-top:10px" onclick="pasteCode()">📋 Incolla il codice</button></div>`:'';
-  app.innerHTML=unl+inb+warn+'<div id="lst"></div><button class="p fab" onclick="newMotor()">+ Motore</button>';
+  const unl=!cfg.personal&&!cfg.sharedToken?`<div class="banner"><b>App non ancora collegata ai colleghi.</b><br>Copia il codice ricevuto su WhatsApp (tienilo premuto → Copia), poi tocca il pulsante.<br><button class="ok block" onclick="pasteCode()">📋 Incolla il codice</button></div>`:'';
+  app.innerHTML=unl+inb+warn+`<input id="q" type="search" placeholder="Cerca motore, marca o procedura…" value="${esc(q)}">
+  <div class="chips"><div class="chip ${brandF?'':'on'}" onclick="setBrand('')">Tutti</div>${brands.map(b=>`<div class="chip ${brandF===b?'on':''}" data-b="${esc(b)}" onclick="setBrand(this.dataset.b)">${esc(b)}</div>`).join('')}</div>`+'<div id="lst"></div><button class="pri fab" onclick="newMotor()">+ Motore</button>';
+  $('q').oninput=e=>{q=e.target.value;list()};
   list();
 }
 function list(){
@@ -342,7 +532,7 @@ function list(){
   const r=motors.filter(m=>(!brandF||m.brand===brandF)&&(!t||[m.brand,m.model,m.type,m.notes,...m.procs.map(p=>p.title+' '+p.steps.join(' '))].join(' ').toLowerCase().includes(t)))
     .sort((a,b)=>(a.brand+a.model).localeCompare(b.brand+b.model));
   $('lst').innerHTML=r.length?r.map(m=>`<div class="item" onclick="openMotor('${m.id}')"><div class="m">${esc(m.model)}</div><div class="b">${esc(m.brand)}${m.type?' · '+esc(m.type):''}</div>
-   <span class="tag">${m.procs.length} procedure</span>${m.hasPdf?'<span class="tag pdf">PDF</span>':''}</div>`).join('')
+   <span class="pill">${m.procs.length} procedure</span>${m.hasPdf?'<span class="pill on">PDF</span>':''}</div>`).join('')
    :`<div class="empty">${motors.length?'Nessun risultato':'Nessun motore.<br>Premi “+ Motore” per iniziare.'}</div>`;
   if(!r.length&&t.length>=3)log('ricerca_senza_risultati',t);
 }
@@ -357,13 +547,13 @@ async function toggleFav(pid){const m=motors.find(x=>x.id===view.id),p=m&&m.proc
 function renderMotor(hd,app){
   const m=motors.find(x=>x.id===view.id);if(!m)return go('list');
   const favs=m.procs.filter(p=>p.fav),rest=m.procs.filter(p=>!p.fav);
-  const procH=p=>`<details class="proc" data-t="${esc(p.title.toLowerCase())}" ontoggle="oneOpen(this)"><summary><span class="star${p.fav?' on':''}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${p.id}')">${p.fav?'★':'☆'}</span>${esc(p.title)}</summary><div style="padding:0 14px"><button class="p gbtn" onclick="openGuide('${p.id}')">▶ Guida passo passo · ${guideFor(p).screens.length} passi</button></div><div class="olab">Testo completo (versione precedente)</div><ol>${p.steps.map(s=>`<li>${stepH(s)}</li>`).join('')}</ol>
-    <div class="act"><button class="s" onclick="go('editProc',{id:'${m.id}',pid:'${p.id}'})">Modifica</button><button class="s d" onclick="delProc('${p.id}')">Elimina</button>${cfg.personal?`<button class="s" onclick="reportProc('${p.id}')">⚠ Segnala errore</button>`:''}</div></details>`;
-  hd.innerHTML=`<div class="top"><button class="back" onclick="go('list')">‹ Indietro</button><h1 style="text-align:right">${esc(m.model)}</h1></div>`;
-  app.innerHTML=`<div class="b" style="color:var(--mut)">${esc(m.brand)}${m.type?' · '+esc(m.type):''}</div>
+  const procH=p=>`<details class="proc" data-t="${esc(p.title.toLowerCase())}" ontoggle="oneOpen(this)"><summary><span class="star${p.fav?' on':''}" onclick="event.preventDefault();event.stopPropagation();toggleFav('${p.id}')">${p.fav?'★':'☆'}</span><span class="t">${esc(p.title)}</span><button class="go" aria-label="Guida passo passo" title="Guida passo passo" onclick="event.preventDefault();event.stopPropagation();openGuide('${p.id}')">▶</button></summary><div class="olab">Testo completo (versione precedente)</div><ol>${p.steps.map(s=>`<li>${stepH(s)}</li>`).join('')}</ol>
+    <div class="act"><button class="s" onclick="go('editProc',{id:'${m.id}',pid:'${p.id}'})">Modifica</button><button class="s ko" onclick="delProc('${p.id}')">Elimina</button>${cfg.personal?`<button class="s" onclick="reportProc('${p.id}')">⚠ Segnala errore</button>`:''}</div></details>`;
+  head(`go('list')`,`${esc(m.model)}`,'Indietro');
+  app.innerHTML=`<div class="b mu">${esc(m.brand)}${m.type?' · '+esc(m.type):''}</div>
   ${m.notes?`<p class="note">${esc(m.notes)}</p>`:''}
   <div class="row" style="margin:10px 0">
-    ${m.hasPdf?'<button class="p" onclick="openPdf()">📄 Apri PDF</button>':''}
+    ${m.hasPdf?'<button onclick="openPdf()">📄 Apri PDF</button>':''}
     <button onclick="pickPdf()">${m.hasPdf?'Cambia PDF':'📎 Allega PDF'}</button>
     <button onclick="go('editMotor',{id:'${m.id}'})">Modifica</button>
     <button onclick="shareMotor('${m.id}')">📤 Invia</button>
@@ -372,7 +562,7 @@ function renderMotor(hd,app){
   ${favs.length?`<h2>★ Preferite</h2>${favs.map(procH).join('')}<h2>Altre procedure (${rest.length})</h2>`:`<h2>Procedure (${m.procs.length})</h2>`}
   ${m.procs.length>6?'<input class="srch" type="search" placeholder="Cerca una procedura…" oninput="filterProcs(this.value)">':''}
   ${rest.map(procH).join('')||(favs.length?'':'<div class="empty" style="margin:20px 0">Nessuna procedura ancora.</div>')}
-  <button class="p fab" onclick="go('editProc',{id:'${m.id}',pid:null})">+ Procedura</button>`;
+  <button class="pri fab" onclick="go('editProc',{id:'${m.id}',pid:null})">+ Procedura</button>`;
   $('pdfIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;await dbSet('pdf:'+m.id,f);m.hasPdf=true;m.pdfName=f.name;await save();toast('PDF salvato');render();uploadPdf(m.id,f)};
 }
 // ---------- Guida passo passo (una schermata = un passaggio) ----------
@@ -404,8 +594,8 @@ function renderGuide(hd,app){
   const m=motors.find(x=>x.id===view.id),p=m&&m.procs.find(x=>x.id===view.pid);if(!p)return go('list');
   const g=guideFor(p),n=g.screens.length,i=Math.max(0,Math.min(view.i||0,n-1)),sc=g.screens[i],last=i===n-1;
   const canc=g.screens.findIndex(x=>x.cancel);
-  hd.innerHTML=`<div class="gtop"><button class="back" onclick="openMotor('${m.id}')">✕ Chiudi</button><h1>${esc(p.title)}</h1></div>
-  <div class="gstep">Passo ${i+1} di ${n}${sc.info?'<small>informazione</small>':''}</div><div class="gbar"><i style="width:${Math.round((i+1)/n*100)}%"></i></div>`;
+  hd.innerHTML=`<div class="gwrap"><div class="gtop"><button class="back" onclick="openMotor('${m.id}')">✕ Chiudi</button><h1>${esc(p.title)}</h1></div>
+  <div class="gstep">Passo ${i+1} di ${n}${sc.info?'<small>informazione</small>':''}</div><div class="prog"><i style="width:${Math.round((i+1)/n*100)}%"></i></div></div>`;
   const top=sc.k?`<div class="gkeys">${keysH(sc.k)}</div>`:(sc.icon?`<div class="gic">${esc(sc.icon)}</div>`:'');
   app.innerHTML=`<div class="gcard${sc.info?' inf':''}" id="gcard">${top}
     ${sc.x?`<div class="gx">${esc(sc.x)}</div>`:''}
@@ -418,7 +608,7 @@ function renderGuide(hd,app){
   </div>
   ${g.simple?`<details class="gorig"><summary>Testo originale di questo passo</summary>${(sc.o||[]).map(k=>`<p>${k}. ${stepH(p.steps[k-1]||'')}</p>`).join('')}</details>`:''}
   ${canc>=0&&canc!==i?`<button class="gcan" onclick="guideTo(${canc})">⟲ Come si annulla</button>`:''}
-  <div class="gnav"><button onclick="guideTo(${i-1})" ${i===0?'disabled style="opacity:.35"':''}>‹ Indietro</button><button class="p" onclick="${last?`guideEnd()`:`guideTo(${i+1})`}">${last?'✓ Fine':'Avanti ›'}</button></div>`;
+  <div class="gnav"><button onclick="guideTo(${i-1})" ${i===0?'disabled style="opacity:.35"':''}>‹ Indietro</button><button class="pri" onclick="${last?`guideEnd()`:`guideTo(${i+1})`}">${last?'✓ Fine':'Avanti ›'}</button></div>`;
   if(i===0)log('guida',p.id);
   view.n=n;
 }
@@ -444,14 +634,14 @@ async function delProc(pid){
 
 function renderEditMotor(hd,app){
   const m=motors.find(x=>x.id===view.id)||{brand:'',model:'',type:'',notes:''};
-  hd.innerHTML=`<div class="top"><button class="back" onclick="${view.id?`openMotor('${view.id}')`:`go('list')`}">‹ Annulla</button><h1 style="text-align:right">${view.id?'Modifica motore':'Nuovo motore'}</h1></div>`;
+  head(`${view.id?`openMotor('${view.id}')`:`go('list')`}`,`${view.id?'Modifica motore':'Nuovo motore'}`,'Annulla');
   const brands=[...new Set(motors.map(x=>x.brand).filter(Boolean))];
   app.innerHTML=`<label>Marca</label><input id="f_brand" list="bl" value="${esc(m.brand)}" placeholder="es. Nice, Somfy"><datalist id="bl">${brands.map(b=>`<option value="${esc(b)}">`).join('')}</datalist>
   <label>Modello</label><input id="f_model" value="${esc(m.model)}" placeholder="es. Era M 30/17">
   <label>Tipo (opzionale)</label><input id="f_type" value="${esc(m.type)}" placeholder="es. Tenda da sole, Tapparella, Radio, Filare">
   <label>Note (opzionale)</label><textarea id="f_notes" style="min-height:90px">${esc(m.notes)}</textarea>
-  <button class="p" style="width:100%" onclick="saveMotor()">Salva</button>
-  ${view.id?'<button class="d" style="width:100%;margin-top:14px" onclick="delMotor()">Elimina motore</button>':''}`;
+  <button class="pri" style="width:100%" onclick="saveMotor()">Salva</button>
+  ${view.id?'<button class="ko" style="width:100%;margin-top:14px" onclick="delMotor()">Elimina motore</button>':''}`;
 }
 async function saveMotor(){
   const brand=$('f_brand').value.trim(),model=$('f_model').value.trim();
@@ -469,11 +659,11 @@ function newMotor(){go('editMotor',{id:null})}
 
 function renderEditProc(hd,app){
   const m=motors.find(x=>x.id===view.id);const p=m.procs.find(x=>x.id===view.pid)||{title:'',steps:[]};
-  hd.innerHTML=`<div class="top"><button class="back" onclick="openMotor('${m.id}')">‹ Annulla</button><h1 style="text-align:right">${view.pid?'Modifica procedura':'Nuova procedura'}</h1></div>`;
+  head(`openMotor('${m.id}')`,`${view.pid?'Modifica procedura':'Nuova procedura'}`,'Annulla');
   app.innerHTML=`<label>Titolo</label><input id="p_title" value="${esc(p.title)}" placeholder="es. Impostazione fine corsa">
   <label>Passi (uno per riga, il numero lo metto io)</label>
   <textarea id="p_steps" placeholder="Premi il tasto P2 per 5 secondi&#10;Il motore fa un breve movimento&#10;…">${esc(p.steps.join('\n'))}</textarea>
-  <button class="p" style="width:100%" onclick="saveProc()">Salva</button>`;
+  <button class="pri" style="width:100%" onclick="saveProc()">Salva</button>`;
 }
 async function saveProc(){
   const title=$('p_title').value.trim();const steps=$('p_steps').value.split('\n').map(s=>s.trim().replace(/^\d+[.)]\s*/,'')).filter(Boolean);
@@ -487,7 +677,7 @@ function renderHours(hd,app){
   const ym=view.ym||today().slice(0,7),[Y,M]=ym.split('-').map(Number);
   const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
   const label=new Date(Y,M-1,1).toLocaleDateString('it-IT',{month:'long',year:'numeric'});
-  hd.innerHTML=`<div class="top"><h1>Motor<b>Hub</b><small class="v">v${APPV}</small></h1><button class="s" onclick="go('menu')">⋯</button></div>${tabs('hours')}`;
+  head();
   const all=Object.keys(hoursData.days),days=all.filter(d=>d.startsWith(ym)).sort();
   const sum=k=>days.reduce((a,d)=>a+dayCalc(d)[k],0),tot=sum('tot'),otm=sum('ot'),festm=sum('fest');
   const td=today(),dim=new Date(Y,M,0).getDate(),lead=(new Date(Y,M-1,1).getDay()+6)%7;
@@ -499,18 +689,18 @@ function renderHours(hd,app){
   const weeks=[...new Set(days.map(monday))].sort();
   const wsum=(w,f)=>all.filter(d=>monday(d)===w).reduce((a,d)=>a+f(d),0);
   app.innerHTML=`<div class="mnav"><button class="s" onclick="go('hours',{ym:'${key(new Date(Y,M-2,1))}'})">‹</button><b>${label}</b><button class="s" onclick="go('hours',{ym:'${key(new Date(Y,M,1))}'})">›</button></div>
-  <div class="grid"><div class="card"><div class="v">${fmt(dayCalc(td).tot)}</div><div class="l">Oggi</div></div>
-  <div class="card"><div class="v">${fmt(tot)}</div><div class="l">Ore del mese</div></div>
-  <div class="card ot"><div class="v">${fmt(otm)}</div><div class="l">Straord. mese</div></div></div>
+  <div class="grid"><div class="stat"><div class="v">${fmt(dayCalc(td).tot)}</div><div class="l">Oggi</div></div>
+  <div class="stat"><div class="v">${fmt(tot)}</div><div class="l">Ore del mese</div></div>
+  <div class="stat ot"><div class="v">${fmt(otm)}</div><div class="l">Straord. mese</div></div></div>
   <p class="note" style="margin:0 2px 6px">Ordinarie ${fmt(sum('ord'))} · Straordinari ${fmt(otm)}${festm?' · Festivi '+fmt(festm):''}</p>
   <div class="cal">${cells}</div>
   ${weeks.length?'<h2>Settimane</h2>'+weeks.map(w=>`<div class="wk"><span>Dal ${w.slice(8)}/${w.slice(5,7)}</span><span>${fmt(wsum(w,d=>dayCalc(d).tot))} · straord. <b>${fmt(wsum(w,d=>dayCalc(d).ot))}</b></span></div>`).join(''):''}
-  <h2>Contratto</h2><label>Ore settimanali da contratto. Si dividono per i 5 giorni lun-ven (oggi ${+((+hoursData.weeklyHours||40)/5).toFixed(2)} ore al giorno): oltre sono straordinario; il sabato è tutto straordinario</label>
+  ${det('contr','Contratto e festività',`<label>Ore a settimana da contratto (oggi ${+((+hoursData.weeklyHours||40)/5).toFixed(2)} ore al giorno). Oltre: straordinario. Sabato: tutto straordinario.</label>
   <input id="dh" type="number" step="0.5" min="1" value="${esc(hoursData.weeklyHours)}">
-  <label>Festività locali (giorno/mese, separate da virgola). Domeniche e festività nazionali sono già comprese</label>
+  <label>Festività locali (giorno/mese, con la virgola). Domeniche e nazionali sono già comprese.</label>
   <input id="lh" value="${esc((hoursData.localHolidays||[]).map(x=>x.slice(3)+'/'+x.slice(0,2)).join(', '))}">
-  <button style="width:100%" onclick="saveContract()">Salva</button>
-  <button class="p fab" onclick="openDay(today())">+ Oggi</button>`;
+  <button style="width:100%" onclick="saveContract()">Salva</button>`)}
+  <button class="pri fab" onclick="openDay(today())">+ Oggi</button>`;
 }
 async function saveContract(){
   const v=parseFloat($('dh').value);if(!(v>0))return toast('Ore settimanali non valide');
@@ -532,9 +722,9 @@ function drawSheet(){
     const c=dayCalc(ds),done=x.in&&x.out;
     body=`<div class="kv"><span>Entrata</span><b>${x.in||'—'}</b></div><div class="kv"><span>Uscita</span><b>${x.out||'non ancora segnata'}</b></div><div class="kv"><span>Pausa pranzo</span><b>${x.lunch||0} min</b></div>
     ${done?`<div class="kv"><span>Ore lavorate</span><b>${fmt(c.tot)}</b></div>
-    ${isFest(ds)?`<div class="kv"><span>Giorno festivo</span><b>${fmt(c.fest)}</b></div>`:`<div class="kv"><span>Ordinarie</span><b>${fmt(c.ord)}</b></div><div class="kv"><span>Straordinario</span><b style="color:var(--acc)">${fmt(c.ot)}</b></div>`}`:'<div class="kv"><span>Ore lavorate</span><b>da calcolare</b></div>'}
-    ${x.in&&!x.out?'<button class="p" style="width:100%;margin-top:14px" onclick="editSheet(true)">Segna uscita</button>':''}
-    <div class="row" style="margin-top:${x.in&&!x.out?'8':'14'}px"><button ${done||!x.in?'class="p"':''} onclick="editSheet(false)">Modifica</button><button class="d" onclick="delDay()">Elimina</button></div>`;
+    ${isFest(ds)?`<div class="kv"><span>Giorno festivo</span><b>${fmt(c.fest)}</b></div>`:`<div class="kv"><span>Ordinarie</span><b>${fmt(c.ord)}</b></div><div class="kv"><span>Straordinario</span><b style="color:var(--ye)">${fmt(c.ot)}</b></div>`}`:'<div class="kv"><span>Ore lavorate</span><b>da calcolare</b></div>'}
+    ${x.in&&!x.out?'<button class="pri" style="width:100%;margin-top:14px" onclick="editSheet(true)">Segna uscita</button>':''}
+    <div class="row" style="margin-top:${x.in&&!x.out?'8':'14'}px"><button ${done||!x.in?'class="pri"':''} onclick="editSheet(false)">Modifica</button><button class="ko" onclick="delDay()">Elimina</button></div>`;
   }else{
     const type=k=>isFest(k)?'f':(new Date(k+'T12:00:00').getDay()===6?'s':'w'),keys=Object.keys(hoursData.days).filter(k=>hoursData.days[k].in&&hoursData.days[k].out).sort(),same=keys.filter(k=>type(k)===type(ds)&&k!==ds);
     const last=same.filter(k=>k<ds).pop()||same.pop()||keys.pop(),L=last?hoursData.days[last]:{in:'08:00',out:'17:00',lunch:60};
@@ -543,7 +733,7 @@ function drawSheet(){
     body=fld('e_in','Entrata',vin)+fld('e_out','Uscita',vout)+
     `<label>Pausa pranzo (minuti)</label><div class="tm"><button onclick="step('e_lunch',-15)">−</button><input id="e_lunch" type="number" min="0" value="${vl??60}"><button onclick="step('e_lunch',15)">+</button></div>
     ${x?'':'<p class="note" style="margin:0 0 10px">Partono gli orari di un giorno simile già segnato. Puoi segnare anche solo l\'entrata e l\'uscita dopo.</p>'}
-    <button class="p" style="width:100%" onclick="saveDay()">Salva</button>
+    <button class="pri" style="width:100%" onclick="saveDay()">Salva</button>
     ${(!x||!x.in)?'<button style="width:100%;margin-top:8px" onclick="saveDay(\'in\')">Salva solo entrata</button>':''}`;
   }
   e.innerHTML=`<div class="bk" onclick="closeSheet()"></div><div class="pn"><div class="hd"><b style="text-transform:capitalize">${title}</b><button class="s" onclick="closeSheet()">✕</button></div>${body}</div>`;
@@ -570,17 +760,17 @@ async function delDay(){
 
 // ---------- Note di lavoro ----------
 function renderNotes(hd,app){
-  hd.innerHTML=`<div class="top"><h1>Motor<b>Hub</b><small class="v">v${APPV}</small></h1><button class="s" onclick="go('menu')">⋯</button></div>${tabs('notes')}`;
+  head();
   const l=[...notes].sort((a,b)=>b.t.localeCompare(a.t));
-  app.innerHTML=(l.map(n=>`<div class="item" onclick="go('editNote',{id:'${n.id}'})"><div class="m">${esc(n.title)}</div>${n.text?`<div class="nt">${esc(n.text)}</div>`:''}</div>`).join('')||'<div class="empty">Nessuna nota.<br>Premi “+ Nota” per scrivere la prima.</div>')+`<button class="p fab" onclick="go('editNote',{id:null})">+ Nota</button>`;
+  app.innerHTML=(l.map(n=>`<div class="item" onclick="go('editNote',{id:'${n.id}'})"><div class="m">${esc(n.title)}</div>${n.text?`<div class="nt">${esc(n.text)}</div>`:''}</div>`).join('')||'<div class="empty">Nessuna nota.<br>Premi “+ Nota” per scrivere la prima.</div>')+`<button class="pri fab" onclick="go('editNote',{id:null})">+ Nota</button>`;
 }
 function renderEditNote(hd,app){
   const n=notes.find(x=>x.id===view.id)||{title:'',text:''};
-  hd.innerHTML=`<div class="top"><button class="back" onclick="go('notes')">‹ Annulla</button><h1 style="text-align:right">${view.id?'Modifica nota':'Nuova nota'}</h1></div>`;
+  head(`go('notes')`,`${view.id?'Modifica nota':'Nuova nota'}`,'Annulla');
   app.innerHTML=`<label>Titolo</label><input id="n_title" value="${esc(n.title)}" placeholder="es. Misure cliente Rossi">
   <label>Nota</label><textarea id="n_text" style="min-height:220px">${esc(n.text)}</textarea>
-  <button class="p" style="width:100%" onclick="saveNote()">Salva</button>
-  ${view.id?'<button class="d" style="width:100%;margin-top:14px" onclick="delNote()">Elimina nota</button>':''}`;
+  <button class="pri" style="width:100%" onclick="saveNote()">Salva</button>
+  ${view.id?'<button class="ko" style="width:100%;margin-top:14px" onclick="delNote()">Elimina nota</button>':''}`;
 }
 async function saveNote(){
   const title=$('n_title').value.trim(),text=$('n_text').value.trim();
@@ -598,17 +788,17 @@ async function delNote(){
 // ---------- Buste paga ----------
 const monthLabel=ym=>new Date(ym+'-01T12:00:00').toLocaleDateString('it-IT',{month:'long',year:'numeric'});
 function renderSlips(hd,app){
-  hd.innerHTML=`<div class="top"><h1>Motor<b>Hub</b><small class="v">v${APPV}</small></h1><button class="s" onclick="go('menu')">⋯</button></div>${tabs('slips')}`;
+  head();
   const l=[...payslips].sort((a,b)=>b.ym.localeCompare(a.ym));
   app.innerHTML=(l.map(p=>{const d=slipData[p.id];return `<div class="item" onclick="go('slip',{id:'${p.id}'})"><div class="m" style="text-transform:capitalize">${monthLabel(p.ym)}</div>
-   ${d?(d.highlights||[]).map(h=>`<span class="tag">${esc(h.label)}: <b>${esc(h.value)}</b></span>`).join(''):'<span class="tag">in attesa di lettura</span>'}</div>`}).join('')||'<div class="empty">Nessuna busta paga.<br>Premi “+ Busta” per caricarla.</div>')+`<button class="p fab" onclick="go('addSlip')">+ Busta</button>`;
+   ${d?(d.highlights||[]).map(h=>`<span class="pill">${esc(h.label)}: <b>${esc(h.value)}</b></span>`).join(''):'<span class="pill">in attesa di lettura</span>'}</div>`}).join('')||'<div class="empty">Nessuna busta paga.<br>Premi “+ Busta” per caricarla.</div>')+`<button class="pri fab" onclick="go('addSlip')">+ Busta</button>`;
 }
 function renderAddSlip(hd,app){
-  hd.innerHTML=`<div class="top"><button class="back" onclick="go('slips')">‹ Annulla</button><h1 style="text-align:right">Nuova busta paga</h1></div>`;
+  head(`go('slips')`,`Nuova busta paga`,'Annulla');
   const d=new Date();d.setMonth(d.getMonth()-1);
   app.innerHTML=`<label>Mese a cui si riferisce</label><input id="s_ym" type="month" value="${d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}">
   <label>File PDF della busta</label><input id="s_file" type="file" accept="application/pdf">
-  <button class="p" style="width:100%" onclick="saveSlip()">Carica</button>`;
+  <button class="pri" style="width:100%" onclick="saveSlip()">Carica</button>`;
 }
 async function saveSlip(){
   const ym=$('s_ym').value,f=$('s_file').files[0];
@@ -625,10 +815,10 @@ async function saveSlip(){
 function renderSlip(hd,app){
   const p=payslips.find(x=>x.id===view.id);if(!p)return go('slips');
   const d=slipData[p.id];
-  hd.innerHTML=`<div class="top"><button class="back" onclick="go('slips')">‹ Indietro</button><h1 style="text-align:right;text-transform:capitalize">${monthLabel(p.ym)}</h1></div>`;
-  app.innerHTML=`<div class="row" style="margin:10px 0"><button class="p" onclick="openSlip()">📄 Apri busta</button><button class="d" onclick="delSlip()">Elimina</button></div>`+
+  head(`go('slips')`,`${monthLabel(p.ym)}`,'Indietro');
+  app.innerHTML=`<div class="row" style="margin:10px 0"><button class="pri" onclick="openSlip()">📄 Apri busta</button><button class="ko" onclick="delSlip()">Elimina</button></div>`+
   (!d?'<div class="banner">Busta non ancora letta. La pianificata la legge in serata e i dati compaiono qui.</div>':
-   (d.highlights&&d.highlights.length?`<div class="grid2">${d.highlights.map(h=>`<div class="card"><div class="v">${esc(h.value)}</div><div class="l">${esc(h.label)}</div></div>`).join('')}</div>`:'')+
+   (d.highlights&&d.highlights.length?`<div class="grid2">${d.highlights.map(h=>`<div class="stat"><div class="v">${esc(h.value)}</div><div class="l">${esc(h.label)}</div></div>`).join('')}</div>`:'')+
    (d.problems&&d.problems.length?`<div class="banner">${d.problems.map(x=>'⚠ '+esc(x)).join('<br>')}</div>`:'')+
    slipCompare(p,d)+
    (d.sections||[]).map((sc,si)=>`<div class="sec"><h3>${esc(sc.title)}</h3>${(sc.items||[]).map((it,ii)=>`<div class="it"><span class="l">${esc(it.label)}${it.note?`<br><small>${esc(it.note)}</small>`:''}</span><b>${esc(it.value)}</b><span class="rp" title="Segnala errore" onclick="reportSlip('${p.id}',${si},${ii})">⚠</span></div>`).join('')}</div>`).join('')+
@@ -646,7 +836,7 @@ function slipCompare(p,d){
   const row=(label,app,h)=>{
     if(h==null)return `<div class="it"><span class="l">${label}<br><small>App ${fmt(app)} · Busta non indicato</small></span><b>—</b></div>`;
     const diff=app-hm(h),ok=Math.abs(diff)<=15;
-    return `<div class="it"><span class="l">${label}<br><small>App ${fmt(app)} · Busta ${fmt(hm(h))}</small></span><b style="color:${ok?'var(--ok)':'var(--acc)'}">${ok?'✓ Torna':'Δ '+(diff>0?'+':'')+fmt(diff)}</b></div>`;
+    return `<div class="it"><span class="l">${label}<br><small>App ${fmt(app)} · Busta ${fmt(hm(h))}</small></span><b style="color:${ok?'var(--ok)':'var(--ye)'}">${ok?'✓ Torna':'Δ '+(diff>0?'+':'')+fmt(diff)}</b></div>`;
   };
   const any=c.ordinarie!=null||c.straordinarie!=null||c.festive!=null;
   const busta=any?(c.ordinarie||0)+(c.straordinarie||0)+(c.festive||0):null;
@@ -664,8 +854,8 @@ function reportSlip(id,si,ii){const p=payslips.find(x=>x.id===id),it=slipData[id
 function reportProc(pid){const m=motors.find(x=>x.id===view.id),p=m.procs.find(x=>x.id===pid);reportCtx(`Motore ${m.id} (${m.brand} ${m.model}) / procedura ${p.id} "${p.title}"`)}
 function reportCtx(ctx){go('report',{ctx,back:view})}
 function renderReport(hd,app){
-  hd.innerHTML=`<div class="top"><button class="back" onclick="view=view.back;render()">‹ Annulla</button><h1 style="text-align:right">Segnala errore</h1></div>`;
-  app.innerHTML=`<p class="note">${esc(view.ctx)}</p><label>Cosa non va? Scrivi cosa dovrebbe essere</label><textarea id="r_note" placeholder="es. Le ferie residue sono 12,5 giorni, non 8"></textarea><button class="p" style="width:100%" onclick="saveReport()">Invia segnalazione</button>`;
+  head(`view=view.back;render()`,`Segnala errore`,'Annulla');
+  app.innerHTML=`<p class="note">${esc(view.ctx)}</p><label>Cosa non va? Scrivi cosa dovrebbe essere</label><textarea id="r_note" placeholder="es. Le ferie residue sono 12,5 giorni, non 8"></textarea><button class="pri" style="width:100%" onclick="saveReport()">Invia segnalazione</button>`;
 }
 async function saveReport(){
   const note=$('r_note').value.trim();if(!note)return toast('Scrivi cosa non va');
@@ -674,36 +864,33 @@ async function saveReport(){
 }
 
 function renderMenu(hd,app){
-  hd.innerHTML=`<div class="top"><button class="back" onclick="go('list')">‹ Indietro</button><h1 style="text-align:right">Menu</h1></div>`;
-  const dl=daysLeft(),stt=cfg.status;
-  app.innerHTML=`${cfg.personal?`<h2>Collegamento automatico</h2>
-  <p class="note">Invia i PDF e i dati al deposito privato, da cui il controllo automatico ricava le procedure e migliora l'app.</p>
+  head();
+  const dl=daysLeft(),stt=cfg.status,nIn=inbox.length+sharedPending.length,nOpen=reports.filter(r=>r.status==='aperta').length;
+  const sync=cfg.personal?det('sync','Collegamento automatico',`<p class="note">Invia i PDF e i dati al deposito privato, da cui il controllo automatico ricava le procedure.</p>
   <label>Chiave di accesso</label><input id="c_tok" type="password" autocomplete="off" placeholder="${cfg.token?'Chiave salvata (scrivi per sostituirla)':'Incolla qui la chiave'}">
   <label>Scadenza della chiave</label><input id="c_exp" type="date" value="${esc(cfg.expiry)}">
-  <button class="p" style="width:100%" onclick="saveSync()">Salva collegamento</button>
-  ${cfg.token?`<button style="width:100%;margin-top:10px" onclick="syncNow()">Sincronizza ora</button>`:''}
+  <button style="width:100%" onclick="saveSync()">Salva collegamento</button>
   ${cfg.token&&dl!==null?`<div class="banner ${dl>30?'ok':''}">${dl<0?'Chiave scaduta.':'Chiave valida ancora per '+dl+' giorni.'}</div>`:''}
   ${cfg.lastSync?`<p class="note">Ultimo invio dati: ${new Date(cfg.lastSync).toLocaleString('it-IT')}</p>`:''}
-  ${stt?`<div class="banner ${stt.problems&&stt.problems.length?'':'ok'}"><b>Ultimo controllo automatico${stt.lastRun?' ('+new Date(stt.lastRun).toLocaleDateString('it-IT')+')':''}</b><br>${esc(stt.summary||'')}${(stt.problems||[]).map(x=>'<br>⚠ '+esc(x)).join('')}</div>`:''}
-  <h2>Segnalazioni</h2>
-  ${[...reports].sort((a,b)=>b.t.localeCompare(a.t)).slice(0,8).map(r=>`<div class="banner ${r.status==='risolta'?'ok':''}"><b>${r.status==='risolta'?'Risolta':r.status==='aperta'?'In attesa':esc(r.status)}</b> · ${esc(r.note)}${r.reply?'<br>'+esc(r.reply):''}</div>`).join('')||'<p class="note">Nessuna segnalazione.</p>'}
-  <button style="width:100%" onclick="reportCtx('Generale (app)')">⚠ Segnala un problema dell'app</button>`:''}
-  ${cfg.personal?`<h2>Colleghi</h2>
-  <p class="note">Chiave dell'archivio condiviso: serve per ricevere i manuali dei colleghi e per mandare loro le procedure.</p>
+  ${stt?`<div class="banner ${stt.problems&&stt.problems.length?'':'ok'}"><b>Ultimo controllo automatico${stt.lastRun?' ('+new Date(stt.lastRun).toLocaleDateString('it-IT')+')':''}</b><br>${esc(stt.summary||'')}${(stt.problems||[]).map(x=>'<br>⚠ '+esc(x)).join('')}</div>`:''}`):'';
+  const rep=cfg.personal?det('rep','Segnalazioni'+(nOpen?' ('+nOpen+')':''),`${[...reports].sort((a,b)=>b.t.localeCompare(a.t)).slice(0,8).map(r=>`<div class="banner ${r.status==='risolta'?'ok':''}"><b>${r.status==='risolta'?'Risolta':r.status==='aperta'?'In attesa':esc(r.status)}</b> · ${esc(r.note)}${r.reply?'<br>'+esc(r.reply):''}</div>`).join('')||'<p class="note">Nessuna segnalazione.</p>'}
+  <button style="width:100%" onclick="reportCtx('Generale (app)')">⚠ Segnala un problema dell'app</button>`):'';
+  const col=cfg.personal?det('col','Colleghi e notifiche',`<p class="note">Chiave dell'archivio condiviso: per ricevere i manuali dei colleghi e mandare loro le procedure.</p>
   <input id="s_tok" type="password" autocomplete="off" placeholder="${cfg.sharedToken?'Chiave salvata (scrivi per sostituirla)':'Incolla qui la chiave condivisa'}">
-  <button class="p" style="width:100%;margin-top:8px" onclick="saveShared()">Salva chiave condivisa</button>
-  ${cfg.sharedToken?`<button style="width:100%;margin-top:10px" onclick="shareLink()">🔗 Manda il link ai colleghi</button>`:''}
-  <h2>Notifiche</h2>
-  <p class="note">Ricevi un avviso quando un collega manda un manuale da approvare (controllo ogni ora).</p>
-  <button class="p" style="width:100%" onclick="enableNotif()">${cfg.pushOn?'🔔 Notifiche attive (tocca per ricollegare)':'🔔 Attiva notifiche'}</button>`:''}
-  <h2>Condivisione e aiuto</h2>
-  <button class="p" style="width:100%" onclick="go('inbox')">📥 Ricevuti${inbox.length+sharedPending.length?' ('+(inbox.length+sharedPending.length)+')':''}</button>
-  <button style="width:100%;margin-top:10px" onclick="go('tutorial',{i:0})">❓ Come si usa</button>
-  <h2>Copia di sicurezza</h2>
-  <p class="note">Salva motori, procedure, orari e note in un file. I PDF non sono inclusi.</p>
-  <button class="p" style="width:100%" onclick="exportData()">Esporta dati</button>
-  <button style="width:100%;margin-top:10px" onclick="$('imp').click()">Importa dati</button>
-  <input type="file" id="imp" accept="application/json" hidden>
+  <div class="btns"><button onclick="saveShared()">Salva chiave condivisa</button>${cfg.sharedToken?`<button onclick="shareLink()">🔗 Manda il link ai colleghi</button>`:''}</div>
+  <p class="note">Notifica quando un collega manda un manuale da approvare (controllo ogni ora).</p>
+  <button style="width:100%" onclick="enableNotif()">${cfg.pushOn?'🔔 Notifiche attive (tocca per ricollegare)':'🔔 Attiva notifiche'}</button>`):'';
+  app.innerHTML=`<div class="btns" style="margin-top:0">
+    <button onclick="go('inbox')">📥 Ricevuti${nIn?' ('+nIn+')':''}</button>
+    ${cfg.personal&&cfg.token?`<button onclick="syncNow()">Sincronizza ora</button>`:''}
+    <button onclick="go('tutorial',{i:0})">❓ Come si usa</button>
+    <button onclick="showNov()">Novità</button>
+  </div>
+  <div style="height:14px"></div>
+  ${sync}${rep}${col}
+  ${det('bak','Copia di sicurezza',`<p class="note">Salva motori, procedure, orari e note in un file. PDF e buste non sono inclusi.</p>
+  <div class="btns"><button onclick="exportData()">Esporta dati</button><button onclick="$('imp').click()">Importa dati</button></div>
+  <input type="file" id="imp" accept="application/json" hidden>`)}
   <p class="note" style="margin-top:24px">MotorHub v${APPV} · si aggiorna da solo a ogni avvio</p>`;
   $('imp').onchange=async e=>{
     const f=e.target.files[0];if(!f)return;
@@ -863,15 +1050,15 @@ async function shareMotor(id){
   }catch(e){if(e&&e.name!=='AbortError'){log('error','invio: '+e.message);toast('Invio non riuscito')}}
 }
 function renderInbox(hd,app){
-  hd.innerHTML=`<div class="top"><button class="back" onclick="go('list')">‹ Indietro</button><h1 style="text-align:right">Ricevuti</h1></div>`;
+  head(`go('list')`,`Ricevuti`,'Indietro');
   app.innerHTML=`<p class="note">Qui trovi i motori mandati dai colleghi. Non viene salvato niente finché non lo decidi tu.</p>
-  <button class="p" style="width:100%" onclick="$('rcv').click()">📥 Apri file ricevuto</button>
+  <button class="pri" style="width:100%" onclick="$('rcv').click()">📥 Apri file ricevuto</button>
   <input type="file" id="rcv" hidden multiple>
-  ${sharedPending.length?`<h2>Dai colleghi</h2>${sharedPending.map(x=>`<div class="item" style="margin-top:8px"><div class="m">${esc(x.brand)} ${esc(x.model)}</div><div class="b">${x.pages||'?'} pagine${x.from?' · da '+esc(x.from):''}</div><div class="row" style="margin-top:10px"><button class="p" onclick="decideShared('${x.id}',true)">Fai leggere</button><button class="d" onclick="decideShared('${x.id}',false)">Scarta</button></div></div>`).join('')}<h2>File ricevuti</h2>`:''}
+  ${sharedPending.length?`<h2>Dai colleghi</h2>${sharedPending.map(x=>`<div class="item" style="margin-top:8px"><div class="m">${esc(x.brand)} ${esc(x.model)}</div><div class="b">${x.pages||'?'} pagine${x.from?' · da '+esc(x.from):''}</div><div class="row" style="margin-top:10px"><button class="ok" onclick="decideShared('${x.id}',true)">Fai leggere</button><button class="ko" onclick="decideShared('${x.id}',false)">Scarta</button></div></div>`).join('')}<h2>File ricevuti</h2>`:''}
   ${inbox.map(x=>`<div class="item" style="margin-top:12px"><div class="m">${esc(x.motor.brand)} ${esc(x.motor.model)}</div>
     <div class="b">${x.motor.procs.length} procedure · ${x.hasPdf?'con PDF':'senza PDF'}</div>
     ${x.hasPdf?`<button class="s" style="margin-top:8px" onclick="openInboxPdf('${x.id}')">📄 Guarda il PDF</button>`:''}
-    <div class="row" style="margin-top:10px"><button class="p" onclick="acceptInbox('${x.id}')">Salva</button><button class="d" onclick="dropInbox('${x.id}')">Scarta</button></div></div>`).join('')||'<div class="empty" style="margin:20px 0">Nessun motore ricevuto.</div>'}`;
+    <div class="row" style="margin-top:10px"><button class="ok" onclick="acceptInbox('${x.id}')">Salva</button><button class="ko" onclick="dropInbox('${x.id}')">Scarta</button></div></div>`).join('')||'<div class="empty" style="margin:20px 0">Nessun motore ricevuto.</div>'}`;
   $('rcv').onchange=async e=>{
     let n=0;
     for(const f of e.target.files){
@@ -915,14 +1102,14 @@ const TUT=[
  ['★','4. Preferiti','Tocca la stellina a destra di una procedura: finisce in cima al motore, sempre pronta.'],
  ['📝','5. Note','Nella scheda Note scrivi appunti di lavoro: un titolo e il testo. Ogni nota ha il suo riquadro.'],
  ['📤','6. Condividi con i colleghi','Nel motore tocca "Invia" e scegli WhatsApp: parte un file con motore, procedure e PDF. Chi lo riceve lo apre da Menu → Ricevuti e decide se salvarlo.'],
- ['✅','Fatto!','Puoi rivedere questa guida quando vuoi da ⋯ → Come si usa. Buon lavoro!']
+ ['✅','Fatto!','Puoi rivedere questa guida quando vuoi da Menu → Come si usa. Buon lavoro!']
 ];
 function renderTutorial(hd,app){
   const i=Math.max(0,Math.min(view.i||0,TUT.length-1)),t=TUT[i],last=i===TUT.length-1;
-  hd.innerHTML=`<div class="top"><h1>Motor<b>Hub</b></h1><button class="s" onclick="endTut()">Salta</button></div>`;
+  hd.innerHTML=`<header class="top"><span class="logo">MotorHub</span><button class="s" style="margin-left:auto" onclick="endTut()">Salta</button></header>`;
   app.innerHTML=`<div class="item" style="text-align:center;padding:30px 18px;margin-top:20px"><div style="font-size:56px">${t[0]}</div><div class="m" style="font-size:20px;margin:14px 0 8px">${esc(t[1])}</div><div style="font-size:17px;line-height:1.4">${esc(t[2])}</div></div>
-  <div style="text-align:center;margin:16px 0;color:var(--mut)">${TUT.map((_,k)=>k===i?'●':'○').join(' ')}</div>
-  <div class="row">${i>0?`<button onclick="go('tutorial',{i:${i-1}})">‹ Indietro</button>`:''}<button class="p" onclick="${last?'endTut()':`go('tutorial',{i:${i+1}})`}">${last?'Inizia':'Avanti ›'}</button></div>`;
+  <div style="text-align:center;margin:16px 0;color:var(--mu)">${TUT.map((_,k)=>k===i?'●':'○').join(' ')}</div>
+  <div class="row">${i>0?`<button onclick="go('tutorial',{i:${i-1}})">‹ Indietro</button>`:''}<button class="pri" onclick="${last?'endTut()':`go('tutorial',{i:${i+1}})`}">${last?'Inizia':'Avanti ›'}</button></div>`;
 }
 async function endTut(){cfg.tutDone=true;await saveCfg();go('list')}
 
@@ -937,11 +1124,13 @@ async function endTut(){cfg.tutDone=true;await saveCfg();go('list')}
   GUIDE=(await dbGet('guide'))||{};
   const hm=location.hash.match(/[#&]k=([^&]+)/);
   if(hm){cfg.sharedToken=decodeURIComponent(hm[1]);history.replaceState(null,'',location.pathname+location.search);await saveCfg();toast('App collegata ai colleghi')}
+  const firstRun=cfg.personal===undefined&&!motors.length;
   if(cfg.personal===undefined){cfg.personal=!!(cfg.token||Object.keys(hoursData.days||{}).length||payslips.length);await saveCfg()}
   if(!cfg.personal&&!cfg.tutDone)view={name:'tutorial',i:0};
   if(location.hash==='#inbox'){view={name:'inbox'};history.replaceState(null,'',location.pathname+location.search)}
   log('apertura');
   render();
+  if(cfg.seenVer!==APPV){cfg.seenVer=APPV;saveCfg();if(!firstRun)showNov()}
   loadGuide();
   if(cfg.token){pullUpdates().then(()=>schedulePush())}
   if(cfg.sharedToken)pullShared();
