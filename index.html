@@ -317,7 +317,7 @@ h2{font-size:1.05em;font-weight:700;margin:16px 0 8px}
 <div id="toast"></div>
 <nav class="barra" id="bar"></nav>
 <div class="velo" id="nov" hidden><div class="card"><h2>Novità <span class="mu" id="nov-v"></span></h2>
-<ul><li>Le buste paga si chiamano «Busta mese anno», letto dal PDF.</li><li>«Salva con il nome giusto»: ti dà una copia con quel nome. Il file originale resta com'è.</li><li>Se il mese non è chiaro, l'app te lo chiede.</li></ul>
+<ul><li>Nuovo tasto «Salva su Drive» nella busta: si apre Condividi con il file già chiamato «Busta mese anno».</li><li>Sopra il tasto c'è il nome della cartella da scegliere, per esempio «buste paga 2026».</li></ul>
 <button class="pri grande" onclick="closeNov()">Ok, ho capito</button></div></div>
 
 <script>
@@ -333,7 +333,7 @@ let view={name:'list'};   // list | motor | editMotor | editProc | menu
 let q='',brandF='';
 let cfg={token:'',expiry:'',status:null,lastSync:''};  // chiave, scadenza chiave, esito controllo automatico
 let usage=[];                                         // registro d'uso (ultimi 300 eventi)
-const REPO='andreaguiotto02-8/motorhub-data',REPO_S='andreaguiotto02-8/motorhub-condiviso',APPV='3.10',VAPID_PUB='BExWJxTdM5CP78JI06UP1iG3-F9NKVdNJZrRjlzuPNuyNQNDguUwbmalw8X-jER159cPCO_lUhOsSpbmHFL5i90';
+const REPO='andreaguiotto02-8/motorhub-data',REPO_S='andreaguiotto02-8/motorhub-condiviso',APPV='3.11',VAPID_PUB='BExWJxTdM5CP78JI06UP1iG3-F9NKVdNJZrRjlzuPNuyNQNDguUwbmalw8X-jER159cPCO_lUhOsSpbmHFL5i90';
 
 const save=async()=>{await dbSet('motors',motors);schedulePush()};
 const saveCfg=()=>dbSet('cfg',cfg);
@@ -805,6 +805,8 @@ const monthLabel=ym=>new Date(ym+'-01T12:00:00').toLocaleDateString('it-IT',{mon
 //<nome-busta>
 const MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
 const slipName=p=>{const [y,m]=p.ym.split('-');return 'Busta '+MESI[m-1][0].toUpperCase()+MESI[m-1].slice(1)+' '+y+(p.n>1?' ('+p.n+')':'')};
+// cartella di Drive dell'anno della busta
+const slipFolder=p=>'buste paga '+p.ym.slice(0,4);
 // primo numero libero per quel mese: la seconda busta dello stesso mese diventa «(2)»
 const freeN=(list,ym,id)=>{const used=new Set(list.filter(x=>x.ym===ym&&x.id!==id).map(x=>x.n||1));let n=1;while(used.has(n))n++;return n};
 // mesi scritti in un testo; "27 novembre 2026" è una data di un giorno, non il mese di riferimento
@@ -913,7 +915,9 @@ function slipNameBox(p){
    <div class="btns">${r.ym&&r.ym!==p.ym?`<button class="pri" onclick="setSlipMonth('${p.id}','${r.ym}')">Usa ${monthLabel(r.ym)}</button>`:''}<button onclick="setSlipMonth('${p.id}','${p.ym}')">Va bene ${monthLabel(p.ym)}</button></div></div>`;
   return ask+`<div class="sec"><h3>Nome della busta</h3><div style="padding:0 12px 12px">
    <b style="font-size:1.2em">${slipName(p)}</b>
-   <div class="btns"><button onclick="saveCopy(true)">💾 Salva con il nome giusto</button><button onclick="saveCopy(false)">⬇ Scarica copia</button></div>
+   <div class="banner">📁 Cartella da scegliere in Drive: <b>${slipFolder(p)}</b></div>
+   <div class="btns"><button class="pri" onclick="saveCopy(true)">📤 Salva su Drive</button><button onclick="saveCopy(false)">⬇ Scarica copia</button></div>
+   <p class="note">Si apre Condividi: tocca Drive, scegli la cartella «${slipFolder(p)}» e salva.</p>
    <p class="note">Il file originale nella memoria del telefono resta com'è, con il suo nome: qui ottieni una copia identica con il nome giusto.</p>
    <label>Mese sbagliato? Toccalo per correggere</label><input type="month" value="${p.ym}" onchange="setSlipMonth('${p.id}',this.value)"></div></div>`;
 }
@@ -921,7 +925,7 @@ async function saveCopy(share){
   const p=payslips.find(x=>x.id===view.id),b=await dbGet('slip:'+view.id);if(!p||!b)return toast('PDF non trovato su questo telefono');
   const f=new File([b],slipName(p)+'.pdf',{type:'application/pdf'});
   if(share&&navigator.canShare&&navigator.canShare({files:[f]})){
-    try{await navigator.share({files:[f],title:slipName(p)});return}catch(e){if(e.name==='AbortError')return;log('error','condividi busta: '+e.message)}
+    try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return;log('error','condividi busta: '+e.message)}
   }
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();toast('Copia salvata nei Download: '+f.name);
 }
@@ -929,7 +933,7 @@ function renderSlip(hd,app){
   const p=payslips.find(x=>x.id===view.id);if(!p)return go('slips');
   const d=slipData[p.id];
   head(`go('slips')`,slipName(p),'Indietro');
-  app.innerHTML=`<div class="row" style="margin:10px 0"><button class="pri" onclick="openSlip()">📄 Apri busta</button><button class="ko" onclick="delSlip()">Elimina</button></div>`+slipNameBox(p)+
+  app.innerHTML=`<div class="row" style="margin:10px 0"><button onclick="openSlip()">📄 Apri busta</button><button class="ko" onclick="delSlip()">Elimina</button></div>`+slipNameBox(p)+
   (!d?'<div class="banner">Busta non ancora letta. La pianificata la legge in serata e i dati compaiono qui.</div>':
    (d.highlights&&d.highlights.length?`<div class="grid2">${d.highlights.map(h=>`<div class="stat"><div class="v">${esc(h.value)}</div><div class="l">${esc(h.label)}</div></div>`).join('')}</div>`:'')+
    (d.problems&&d.problems.length?`<div class="banner">${d.problems.map(x=>'⚠ '+esc(x)).join('<br>')}</div>`:'')+
