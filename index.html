@@ -317,7 +317,7 @@ h2{font-size:1.05em;font-weight:700;margin:16px 0 8px}
 <div id="toast"></div>
 <nav class="barra" id="bar"></nav>
 <div class="velo" id="nov" hidden><div class="card"><h2>Novità <span class="mu" id="nov-v"></span></h2>
-<ul><li>Nuovo aspetto uguale alle altre app, con la barra in basso e il tasto ▶ per aprire subito la guida di ogni procedura.</li></ul>
+<ul><li>Invio dei dati più leggero: parte solo ciò che è cambiato.</li><li>Senza rete l'app aspetta e riprova da sola.</li><li>«Sincronizza ora» aggiorna anche i manuali dei colleghi.</li></ul>
 <button class="pri grande" onclick="closeNov()">Ok, ho capito</button></div></div>
 
 <script>
@@ -333,7 +333,7 @@ let view={name:'list'};   // list | motor | editMotor | editProc | menu
 let q='',brandF='';
 let cfg={token:'',expiry:'',status:null,lastSync:''};  // chiave, scadenza chiave, esito controllo automatico
 let usage=[];                                         // registro d'uso (ultimi 300 eventi)
-const REPO='andreaguiotto02-8/motorhub-data',REPO_S='andreaguiotto02-8/motorhub-condiviso',APPV='3.8',VAPID_PUB='BExWJxTdM5CP78JI06UP1iG3-F9NKVdNJZrRjlzuPNuyNQNDguUwbmalw8X-jER159cPCO_lUhOsSpbmHFL5i90';
+const REPO='andreaguiotto02-8/motorhub-data',REPO_S='andreaguiotto02-8/motorhub-condiviso',APPV='3.9',VAPID_PUB='BExWJxTdM5CP78JI06UP1iG3-F9NKVdNJZrRjlzuPNuyNQNDguUwbmalw8X-jER159cPCO_lUhOsSpbmHFL5i90';
 
 const save=async()=>{await dbSet('motors',motors);schedulePush()};
 const saveCfg=()=>dbSet('cfg',cfg);
@@ -418,21 +418,36 @@ async function ghPut(path,b64,msg){
 }
 const toB64=s=>{const b=new TextEncoder().encode(s);let x='';b.forEach(c=>x+=String.fromCharCode(c));return btoa(x)};
 const fileB64=f=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=ko;r.readAsDataURL(f)});
-const ghRaw=async p=>{const r=await gh(p,{headers:{Accept:'application/vnd.github.raw'}});return r.ok?r.text():null};
+const ghRaw=async p=>{const r=await gh(p+'?t='+Date.now(),{headers:{Accept:'application/vnd.github.raw'}});return r.ok?r.text():null};
 
 let pushT;
 function schedulePush(){if(!cfg.token)return;clearTimeout(pushT);pushT=setTimeout(pushState,4000)}
-async function pushState(){
+// Invia solo i file cambiati, uno alla volta; senza rete aspetta e riprova da solo
+let pushQ=Promise.resolve(),pushPending=false;
+function pushState(force){return pushQ=pushQ.then(()=>doPush(force===true))}
+const sig=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return s.length+':'+h};
+async function doPush(force){
+  if(navigator.onLine===false){pushPending=true;return false}
   try{
-    await ghPut('state.json',toB64(JSON.stringify({app:'motorhub',appVersion:APPV,updated:new Date().toISOString(),motors},null,1)),'Dati app');
-    await ghPut('hours.json',toB64(JSON.stringify({appVersion:APPV,updated:new Date().toISOString(),...hoursData,days:Object.fromEntries(Object.entries(hoursData.days).filter(([k,v])=>v.in&&v.out)),dailyHours:(+hoursData.weeklyHours||40)/5},null,1)),'Orari');
-    await ghPut('notes.json',toB64(JSON.stringify({appVersion:APPV,notes},null,1)),'Appunti');
-    await ghPut('payslips.json',toB64(JSON.stringify({appVersion:APPV,payslips},null,1)),'Elenco buste');
-    await ghPut('reports.json',toB64(JSON.stringify({appVersion:APPV,reports},null,1)),'Segnalazioni');
-    await ghPut('usage.json',toB64(JSON.stringify({appVersion:APPV,events:usage},null,1)),'Registro uso');
-    cfg.lastSync=new Date().toISOString();saveCfg();return true;
-  }catch(e){log('error','sync: '+e.message);return false}
+    const v={appVersion:APPV},files=[
+      ['state.json',{app:'motorhub',...v,motors},'Dati app',true],
+      ['hours.json',{...v,...hoursData,days:Object.fromEntries(Object.entries(hoursData.days).filter(([k,d])=>d.in&&d.out)),dailyHours:(+hoursData.weeklyHours||40)/5},'Orari',true],
+      ['notes.json',{...v,notes},'Appunti'],
+      ['payslips.json',{...v,payslips},'Elenco buste'],
+      ['reports.json',{...v,reports},'Segnalazioni']];
+    const sent=cfg.sent||(cfg.sent={});let n=0;
+    for(const [name,data,msg,dated] of files){
+      const k=sig(JSON.stringify(data));
+      if(!force&&sent[name]===k)continue;
+      await ghPut(name,toB64(JSON.stringify(dated?{...data,updated:new Date().toISOString()}:data,null,1)),msg);
+      sent[name]=k;n++;await saveCfg();
+    }
+    // il registro d'uso cambia a ogni apertura: parte insieme ad altro o al massimo ogni 12 ore
+    if(force||n||Date.now()-(cfg.usageSent||0)>432e5){await ghPut('usage.json',toB64(JSON.stringify({...v,events:usage},null,1)),'Registro uso');cfg.usageSent=Date.now()}
+    pushPending=false;cfg.lastSync=new Date().toISOString();saveCfg();return true;
+  }catch(e){pushPending=true;log('error','sync: '+e.message);return false}
 }
+addEventListener('online',()=>{if(pushPending)schedulePush()});
 async function pullUpdates(){
   if(!cfg.token)return false;
   try{
@@ -900,13 +915,13 @@ function renderMenu(hd,app){
   };
 }
 async function saveSync(){
-  const t=$('c_tok').value.trim();if(t)cfg.token=t;
+  const t=$('c_tok').value.trim();if(t){cfg.token=t;cfg.sent={}}
   cfg.expiry=$('c_exp').value;await saveCfg();toast('Collegamento salvato');
-  if(cfg.token){const ok=await pushState();toast(ok?'Collegamento funzionante':'Chiave non valida o senza permessi');}
+  if(cfg.token){const ok=await pushState(true);toast(ok?'Collegamento funzionante':'Chiave non valida o senza permessi');}
   render();
 }
 async function syncNow(){
-  toast('Sincronizzo…');const a=await pushState(),b=await pullUpdates();
+  toast('Sincronizzo…');const a=await pushState(true),b=await pullUpdates();await pullShared();
   toast(a&&b?'Sincronizzato':'Problema di collegamento');render();
 }
 function exportData(){
