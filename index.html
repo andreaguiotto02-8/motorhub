@@ -317,7 +317,7 @@ h2{font-size:1.05em;font-weight:700;margin:16px 0 8px}
 <div id="toast"></div>
 <nav class="barra" id="bar"></nav>
 <div class="velo" id="nov" hidden><div class="card"><h2>Novità <span class="mu" id="nov-v"></span></h2>
-<ul><li>Invio dei dati più leggero: parte solo ciò che è cambiato.</li><li>Senza rete l'app aspetta e riprova da sola.</li><li>«Sincronizza ora» aggiorna anche i manuali dei colleghi.</li></ul>
+<ul><li>Le buste paga si chiamano «Busta mese anno», letto dal PDF.</li><li>«Salva con il nome giusto»: ti dà una copia con quel nome. Il file originale resta com'è.</li><li>Se il mese non è chiaro, l'app te lo chiede.</li></ul>
 <button class="pri grande" onclick="closeNov()">Ok, ho capito</button></div></div>
 
 <script>
@@ -333,7 +333,7 @@ let view={name:'list'};   // list | motor | editMotor | editProc | menu
 let q='',brandF='';
 let cfg={token:'',expiry:'',status:null,lastSync:''};  // chiave, scadenza chiave, esito controllo automatico
 let usage=[];                                         // registro d'uso (ultimi 300 eventi)
-const REPO='andreaguiotto02-8/motorhub-data',REPO_S='andreaguiotto02-8/motorhub-condiviso',APPV='3.9',VAPID_PUB='BExWJxTdM5CP78JI06UP1iG3-F9NKVdNJZrRjlzuPNuyNQNDguUwbmalw8X-jER159cPCO_lUhOsSpbmHFL5i90';
+const REPO='andreaguiotto02-8/motorhub-data',REPO_S='andreaguiotto02-8/motorhub-condiviso',APPV='3.10',VAPID_PUB='BExWJxTdM5CP78JI06UP1iG3-F9NKVdNJZrRjlzuPNuyNQNDguUwbmalw8X-jER159cPCO_lUhOsSpbmHFL5i90';
 
 const save=async()=>{await dbSet('motors',motors);schedulePush()};
 const saveCfg=()=>dbSet('cfg',cfg);
@@ -802,42 +802,141 @@ async function delNote(){
 
 // ---------- Buste paga ----------
 const monthLabel=ym=>new Date(ym+'-01T12:00:00').toLocaleDateString('it-IT',{month:'long',year:'numeric'});
+//<nome-busta>
+const MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+const slipName=p=>{const [y,m]=p.ym.split('-');return 'Busta '+MESI[m-1][0].toUpperCase()+MESI[m-1].slice(1)+' '+y+(p.n>1?' ('+p.n+')':'')};
+// primo numero libero per quel mese: la seconda busta dello stesso mese diventa «(2)»
+const freeN=(list,ym,id)=>{const used=new Set(list.filter(x=>x.ym===ym&&x.id!==id).map(x=>x.n||1));let n=1;while(used.has(n))n++;return n};
+// mesi scritti in un testo; "27 novembre 2026" è una data di un giorno, non il mese di riferimento
+function findYm(t,numeric){
+  const out=[],s=t.toLowerCase();let m;
+  const re=new RegExp('(\\d{1,2}[°º]?\\s+)?\\b('+MESI.join('|')+')\\b[\\s\\-/]*(20\\d\\d)\\b','g');
+  while((m=re.exec(s)))if(!m[1])out.push(m[3]+'-'+String(MESI.indexOf(m[2])+1).padStart(2,'0'));
+  if(numeric){const r2=/(^|[^\d\/.\-])(0?[1-9]|1[0-2])\s*[\/\-]\s*(20\d\d)(?!\d)/g;while((m=r2.exec(s)))out.push(m[3]+'-'+m[2].padStart(2,'0'))}
+  return out;
+}
+// pieces: pezzi di testo del PDF {s,x,y,p}. Risultato: {ym, sure}; ym vuoto = non si capisce
+function slipMonth(pieces){
+  const label=/(mese|periodo)\s*(di\s+|della\s+|di\s+riferimento\s*)?(retribuzione|competenza|paga|riferimento|retribuito)|mensilit[aà]\s+di|(busta paga|cedolino)\s+(del mese\s+)?(di\b)?/i;
+  const found=new Set();
+  for(const l of pieces){
+    if(!label.test(l.s))continue;
+    let v=findYm(l.s,true);
+    if(!v.length){ // valore accanto o subito sotto l'etichetta: vale il più vicino
+      let best=1e9;
+      for(const o of pieces){
+        const dx=o.x-l.x,dy=l.y-o.y;if(o.p!==l.p||o===l||dx<-80||dx>260||dy<-4||dy>32)continue;
+        const c=findYm(o.s,true);if(!c.length)continue;
+        const dist=Math.abs(dx)+Math.abs(dy)*4;if(dist<best){best=dist;v=c}
+      }
+    }
+    v.forEach(x=>found.add(x));
+  }
+  if(found.size===1)return {ym:[...found][0],sure:true};
+  if(found.size>1)return {ym:[...found].sort()[0],sure:false};
+  // senza etichetta: solo una proposta da controllare, e solo se nel testo c'è un unico mese
+  const any=new Set(pieces.filter(o=>!/emiss|emess|stampa|pagament|valuta|assunz|nascita|scaden/i.test(o.s)).flatMap(o=>findYm(o.s,false)));
+  return {ym:any.size===1?[...any][0]:'',sure:false};
+}
+//</nome-busta>
+// legge soltanto: il PDF della busta non viene mai modificato
+async function readSlipMonth(f){
+  try{
+    await loadPdfJs();
+    const doc=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,pieces=[];
+    for(let i=1;i<=doc.numPages;i++){
+      const tc=await(await doc.getPage(i)).getTextContent();
+      for(const it of tc.items)if(it.str.trim())pieces.push({s:it.str.trim(),x:it.transform[4],y:it.transform[5],p:i});
+    }
+    return slipMonth(pieces);
+  }catch(e){log('error','mese busta: '+e.message);return {ym:'',sure:false}}
+}
 function renderSlips(hd,app){
   head();
-  const l=[...payslips].sort((a,b)=>b.ym.localeCompare(a.ym));
-  app.innerHTML=(l.map(p=>{const d=slipData[p.id];return `<div class="item" onclick="go('slip',{id:'${p.id}'})"><div class="m" style="text-transform:capitalize">${monthLabel(p.ym)}</div>
+  const l=[...payslips].sort((a,b)=>b.ym.localeCompare(a.ym)||(a.n||1)-(b.n||1));
+  app.innerHTML=(l.map(p=>{const d=slipData[p.id];return `<div class="item" onclick="go('slip',{id:'${p.id}'})"><div class="m">${slipName(p)}</div>
    ${d?(d.highlights||[]).map(h=>`<span class="pill">${esc(h.label)}: <b>${esc(h.value)}</b></span>`).join(''):'<span class="pill">in attesa di lettura</span>'}</div>`}).join('')||'<div class="empty">Nessuna busta paga.<br>Premi “+ Busta” per caricarla.</div>')+`<button class="pri fab" onclick="go('addSlip')">+ Busta</button>`;
 }
 function renderAddSlip(hd,app){
   head(`go('slips')`,`Nuova busta paga`,'Annulla');
-  const d=new Date();d.setMonth(d.getMonth()-1);
-  app.innerHTML=`<label>Mese a cui si riferisce</label><input id="s_ym" type="month" value="${d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}">
-  <label>File PDF della busta</label><input id="s_file" type="file" accept="application/pdf">
+  app.innerHTML=`<label>File PDF della busta</label><input id="s_file" type="file" accept="application/pdf" onchange="slipPicked()">
+  <div id="s_msg"></div>
+  <label>Mese a cui si riferisce (tocca per correggere)</label><input id="s_ym" type="month" onchange="slipPreview()">
+  <p class="note" id="s_name"></p>
   <button class="pri" style="width:100%" onclick="saveSlip()">Carica</button>`;
 }
+async function slipPicked(){
+  const inp=$('s_file'),f=inp.files[0];if(!f)return;
+  $('s_ym').value='';slipPreview();$('s_msg').innerHTML='<p class="note">Leggo il mese dal PDF…</p>';
+  const r=await readSlipMonth(f);
+  if($('s_file')!==inp||inp.files[0]!==f)return;
+  if(!$('s_ym').value)$('s_ym').value=r.ym;
+  $('s_msg').innerHTML=r.sure?'<div class="banner ok">Mese letto dal PDF.</div>':r.ym?'<div class="banner">⚠ Il mese non è chiaro: controlla quello proposto e correggilo se serve.</div>':'<div class="banner">⚠ Non riesco a leggere il mese nel PDF: scegli tu mese e anno.</div>';
+  slipPreview();
+}
+function slipPreview(){const ym=$('s_ym').value;$('s_name').textContent=ym?'Nome: '+slipName({ym,n:freeN(payslips,ym)}):''}
+const sameFile=async(a,b)=>{if(a.size!==b.size)return false;const x=new Uint8Array(await a.arrayBuffer()),y=new Uint8Array(await b.arrayBuffer());return x.every((v,i)=>v===y[i])};
+let savingSlip=false;
 async function saveSlip(){
   const ym=$('s_ym').value,f=$('s_file').files[0];
-  if(!ym||!f)return toast('Servono mese e file PDF');
-  const ex=payslips.find(x=>x.ym===ym);
-  if(ex&&!confirm('Esiste già una busta per questo mese. Sostituirla?'))return;
-  const id=ex?ex.id:uid();
-  await dbSet('slip:'+id,f);
-  if(!ex)payslips.push({id,ym,name:f.name});else{ex.name=f.name;delete slipData[id]}
-  await saveSlips();toast('Busta salvata');
-  if(cfg.token)try{await ghPut('buste/'+id+'.pdf',await fileB64(f),'Busta '+ym);toast('Busta inviata per la lettura automatica')}catch(e){log('error','busta: '+e.message);toast('Busta non inviata (controlla la chiave)')}
+  if(!/^20\d\d-(0[1-9]|1[0-2])$/.test(ym)||!f)return toast('Servono il file PDF e il mese');
+  if(savingSlip)return;savingSlip=true;
+  let id;
+  try{
+    for(const x of payslips.filter(x=>x.ym===ym)){const old=await dbGet('slip:'+x.id);if(old&&await sameFile(old,f)){toast('Questa busta c\'è già');return go('slip',{id:x.id})}}
+    id=uid();
+    await dbSet('slip:'+id,f);
+    payslips.push({id,ym,n:freeN(payslips,ym),name:f.name,checked:true});
+    await saveSlips();toast('Busta salvata');
+  }finally{savingSlip=false}
   go('slip',{id});
+  if(cfg.token)try{await ghPut('buste/'+id+'.pdf',await fileB64(f),'Busta '+ym);toast('Busta inviata per la lettura automatica')}catch(e){log('error','busta: '+e.message);toast('Busta non inviata (controlla la chiave)')}
+}
+// buste caricate prima: alla prima apertura si confronta il mese scelto con quello scritto nel PDF
+const slipRead={};
+async function checkSlip(p){
+  if(p.checked||p.id in slipRead)return;
+  slipRead[p.id]=null;
+  const f=await dbGet('slip:'+p.id);if(!f){delete slipRead[p.id];return}
+  const r=await readSlipMonth(f);
+  if(r.sure&&r.ym===p.ym){p.checked=true;await saveSlips();return}
+  slipRead[p.id]=r;if(view.name==='slip'&&view.id===p.id)render();
+}
+async function setSlipMonth(id,ym){
+  const p=payslips.find(x=>x.id===id);if(!p||!/^20\d\d-(0[1-9]|1[0-2])$/.test(ym))return;
+  if(ym!==p.ym){p.n=freeN(payslips,ym,id);p.ym=ym}
+  p.checked=true;await saveSlips();toast(slipName(p));render();
+}
+function slipNameBox(p){
+  const r=!p.checked&&slipRead[p.id];
+  const ask=!r?'':`<div class="banner">${r.ym&&r.ym!==p.ym?`⚠ ${r.sure?'Nel PDF c\'è scritto':'Dal PDF sembra'} ${monthLabel(r.ym)}.`:'⚠ Il mese non è chiaro nel PDF: controlla il nome.'}
+   <div class="btns">${r.ym&&r.ym!==p.ym?`<button class="pri" onclick="setSlipMonth('${p.id}','${r.ym}')">Usa ${monthLabel(r.ym)}</button>`:''}<button onclick="setSlipMonth('${p.id}','${p.ym}')">Va bene ${monthLabel(p.ym)}</button></div></div>`;
+  return ask+`<div class="sec"><h3>Nome della busta</h3><div style="padding:0 12px 12px">
+   <b style="font-size:1.2em">${slipName(p)}</b>
+   <div class="btns"><button onclick="saveCopy(true)">💾 Salva con il nome giusto</button><button onclick="saveCopy(false)">⬇ Scarica copia</button></div>
+   <p class="note">Il file originale nella memoria del telefono resta com'è, con il suo nome: qui ottieni una copia identica con il nome giusto.</p>
+   <label>Mese sbagliato? Toccalo per correggere</label><input type="month" value="${p.ym}" onchange="setSlipMonth('${p.id}',this.value)"></div></div>`;
+}
+async function saveCopy(share){
+  const p=payslips.find(x=>x.id===view.id),b=await dbGet('slip:'+view.id);if(!p||!b)return toast('PDF non trovato su questo telefono');
+  const f=new File([b],slipName(p)+'.pdf',{type:'application/pdf'});
+  if(share&&navigator.canShare&&navigator.canShare({files:[f]})){
+    try{await navigator.share({files:[f],title:slipName(p)});return}catch(e){if(e.name==='AbortError')return;log('error','condividi busta: '+e.message)}
+  }
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();toast('Copia salvata nei Download: '+f.name);
 }
 function renderSlip(hd,app){
   const p=payslips.find(x=>x.id===view.id);if(!p)return go('slips');
   const d=slipData[p.id];
-  head(`go('slips')`,`${monthLabel(p.ym)}`,'Indietro');
-  app.innerHTML=`<div class="row" style="margin:10px 0"><button class="pri" onclick="openSlip()">📄 Apri busta</button><button class="ko" onclick="delSlip()">Elimina</button></div>`+
+  head(`go('slips')`,slipName(p),'Indietro');
+  app.innerHTML=`<div class="row" style="margin:10px 0"><button class="pri" onclick="openSlip()">📄 Apri busta</button><button class="ko" onclick="delSlip()">Elimina</button></div>`+slipNameBox(p)+
   (!d?'<div class="banner">Busta non ancora letta. La pianificata la legge in serata e i dati compaiono qui.</div>':
    (d.highlights&&d.highlights.length?`<div class="grid2">${d.highlights.map(h=>`<div class="stat"><div class="v">${esc(h.value)}</div><div class="l">${esc(h.label)}</div></div>`).join('')}</div>`:'')+
    (d.problems&&d.problems.length?`<div class="banner">${d.problems.map(x=>'⚠ '+esc(x)).join('<br>')}</div>`:'')+
    slipCompare(p,d)+
    (d.sections||[]).map((sc,si)=>`<div class="sec"><h3>${esc(sc.title)}</h3>${(sc.items||[]).map((it,ii)=>`<div class="it"><span class="l">${esc(it.label)}${it.note?`<br><small>${esc(it.note)}</small>`:''}</span><b>${esc(it.value)}</b><span class="rp" title="Segnala errore" onclick="reportSlip('${p.id}',${si},${ii})">⚠</span></div>`).join('')}</div>`).join('')+
    `<button style="width:100%" onclick="reportCtx('Busta ${p.id} (${p.ym}) / in generale')">⚠ Segnala un errore in questa busta</button>`);
+  checkSlip(p);
 }
 // confronto tra ore in busta e ore calcolate dall'app con gli orari segnati
 function slipCompare(p,d){
