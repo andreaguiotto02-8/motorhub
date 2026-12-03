@@ -317,7 +317,7 @@ h2{font-size:1.05em;font-weight:700;margin:16px 0 8px}
 <div id="toast"></div>
 <nav class="barra" id="bar"></nav>
 <div class="velo" id="nov" hidden><div class="card"><h2>Novità <span class="mu" id="nov-v"></span></h2>
-<ul><li>Nuovo tasto «Salva su Drive» nella busta: si apre Condividi con il file già chiamato «Busta mese anno».</li><li>Sopra il tasto c'è il nome della cartella da scegliere, per esempio «buste paga 2026».</li></ul>
+<ul><li>Le buste vengono lette da sole, di solito entro un'ora, con il Lenovo acceso.</li><li>Nella busta vedi se è «Copiata su Drive». «Salva su Drive» resta solo come riserva.</li></ul>
 <button class="pri grande" onclick="closeNov()">Ok, ho capito</button></div></div>
 
 <script>
@@ -333,7 +333,7 @@ let view={name:'list'};   // list | motor | editMotor | editProc | menu
 let q='',brandF='';
 let cfg={token:'',expiry:'',status:null,lastSync:''};  // chiave, scadenza chiave, esito controllo automatico
 let usage=[];                                         // registro d'uso (ultimi 300 eventi)
-const REPO='andreaguiotto02-8/motorhub-data',REPO_S='andreaguiotto02-8/motorhub-condiviso',APPV='3.11',VAPID_PUB='BExWJxTdM5CP78JI06UP1iG3-F9NKVdNJZrRjlzuPNuyNQNDguUwbmalw8X-jER159cPCO_lUhOsSpbmHFL5i90';
+const REPO='andreaguiotto02-8/motorhub-data',REPO_S='andreaguiotto02-8/motorhub-condiviso',APPV='3.12',VAPID_PUB='BExWJxTdM5CP78JI06UP1iG3-F9NKVdNJZrRjlzuPNuyNQNDguUwbmalw8X-jER159cPCO_lUhOsSpbmHFL5i90';
 
 const save=async()=>{await dbSet('motors',motors);schedulePush()};
 const saveCfg=()=>dbSet('cfg',cfg);
@@ -910,14 +910,14 @@ async function setSlipMonth(id,ym){
   p.checked=true;await saveSlips();toast(slipName(p));render();
 }
 function slipNameBox(p){
+  const dr=slipData[p.id]&&slipData[p.id].drive,copiata=!!(dr&&dr.copiata);
   const r=!p.checked&&slipRead[p.id];
   const ask=!r?'':`<div class="banner">${r.ym&&r.ym!==p.ym?`⚠ ${r.sure?'Nel PDF c\'è scritto':'Dal PDF sembra'} ${monthLabel(r.ym)}.`:'⚠ Il mese non è chiaro nel PDF: controlla il nome.'}
    <div class="btns">${r.ym&&r.ym!==p.ym?`<button class="pri" onclick="setSlipMonth('${p.id}','${r.ym}')">Usa ${monthLabel(r.ym)}</button>`:''}<button onclick="setSlipMonth('${p.id}','${p.ym}')">Va bene ${monthLabel(p.ym)}</button></div></div>`;
   return ask+`<div class="sec"><h3>Nome della busta</h3><div style="padding:0 12px 12px">
    <b style="font-size:1.2em">${slipName(p)}</b>
-   <div class="banner">📁 Cartella da scegliere in Drive: <b>${slipFolder(p)}</b></div>
-   <div class="btns"><button class="pri" onclick="saveCopy(true)">📤 Salva su Drive</button><button onclick="saveCopy(false)">⬇ Scarica copia</button></div>
-   <p class="note">Si apre Condividi: tocca Drive, scegli la cartella «${slipFolder(p)}» e salva.</p>
+   ${copiata?`<div class="banner ok">✅ Copiata su Drive, cartella «${slipFolder(p)}»</div>`:`<div class="banner">⏳ Non ancora copiata su Drive. La copia è automatica; di riserva usa «Salva su Drive», cartella «${slipFolder(p)}».</div>`}
+   <div class="btns"><button onclick="saveCopy(true)">📤 Salva su Drive</button><button onclick="saveCopy(false)">⬇ Scarica copia</button></div>
    <p class="note">Il file originale nella memoria del telefono resta com'è, con il suo nome: qui ottieni una copia identica con il nome giusto.</p>
    <label>Mese sbagliato? Toccalo per correggere</label><input type="month" value="${p.ym}" onchange="setSlipMonth('${p.id}',this.value)"></div></div>`;
 }
@@ -934,7 +934,7 @@ function renderSlip(hd,app){
   const d=slipData[p.id];
   head(`go('slips')`,slipName(p),'Indietro');
   app.innerHTML=`<div class="row" style="margin:10px 0"><button onclick="openSlip()">📄 Apri busta</button><button class="ko" onclick="delSlip()">Elimina</button></div>`+slipNameBox(p)+
-  (!d?'<div class="banner">Busta non ancora letta. La pianificata la legge in serata e i dati compaiono qui.</div>':
+  (!d?'<div class="banner">Busta non ancora letta. Di solito viene letta entro un\'ora (con il Lenovo acceso) e i dati compaiono qui.</div>':
    (d.highlights&&d.highlights.length?`<div class="grid2">${d.highlights.map(h=>`<div class="stat"><div class="v">${esc(h.value)}</div><div class="l">${esc(h.label)}</div></div>`).join('')}</div>`:'')+
    (d.problems&&d.problems.length?`<div class="banner">${d.problems.map(x=>'⚠ '+esc(x)).join('<br>')}</div>`:'')+
    slipCompare(p,d)+
