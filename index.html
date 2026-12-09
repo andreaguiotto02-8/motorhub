@@ -187,9 +187,7 @@ details.det[open]{padding-bottom:12px}
 
 /* ===================== MotorHub: parte propria dell'app (sopra c'e' design.css) ===================== */
 *{-webkit-tap-highlight-color:transparent}
-body{padding-bottom:calc(var(--barra-h) + 28px + env(safe-area-inset-bottom))}
-@media (min-width:901px){body{padding-bottom:90px}nav.barra{display:none}}
-@media (max-width:900px){header.top nav{display:none}}
+body{padding-bottom:calc(var(--barra-h) + 28px + env(safe-area-inset-bottom));font-size:16px}
 nav.barra[hidden]{display:none}
 #hd{position:sticky;top:0;z-index:5;background:var(--bg)}
 header.top{padding-top:max(.4em,env(safe-area-inset-top))}
@@ -197,14 +195,14 @@ header.top nav{margin-left:auto}
 .sub{display:flex;align-items:center;gap:8px;padding:6px 14px;border-bottom:1px solid var(--line);max-width:720px;margin:0 auto}
 .sub b{flex:1;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:capitalize}
 .back{background:none;border-color:transparent;color:var(--mu)}
-main{max-width:720px;margin:0 auto;padding:12px 14px}
+main{max-width:720px;margin:0 auto;padding:12px 14px;overflow-wrap:anywhere}
 input,textarea,select{width:100%;margin:4px 0 10px}
 input[type=checkbox]{width:auto}
 textarea{min-height:130px;resize:vertical}
 label{font-size:.85em;color:var(--mu)}
 #q{margin:2px 0 6px}
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}
-.chip{flex:none;cursor:pointer;border:1px solid var(--line);color:var(--mu);min-height:40px;display:flex;align-items:center}
+.chips{display:flex;gap:8px;flex-wrap:wrap;padding-bottom:6px;margin-bottom:6px}
+.chip{flex:none;cursor:pointer;border:1px solid var(--line);color:var(--mu);min-height:48px;display:flex;align-items:center}
 .chip.on{color:var(--on-ac)}
 .item{background:var(--pan);border:1px solid var(--line);border-radius:var(--r-xl);padding:12px 14px;margin-bottom:10px;cursor:pointer}
 .item .m{font-weight:700}
@@ -309,16 +307,75 @@ h2{font-size:1.05em;font-weight:700;margin:16px 0 8px}
 .gnav button{flex:1;min-height:66px;font-size:1.25em;font-weight:700;border-radius:var(--r-m)}
 .gnav button.pri{flex:1.6}
 .gcan{width:100%;margin-top:12px;background:none;color:var(--mu)}
+
+/* ===================== MODELLO COMUNE (DESIGN.md sezione 16, v3.15) ===================== */
+/* una sola barra: in alto solo titolo (+ Indietro), navigazione solo in basso, anche sul PC */
+header.testa{display:flex;align-items:center;gap:8px;min-height:56px;padding:max(4px,env(safe-area-inset-top)) 8px 4px;background:var(--top);border-bottom:1px solid var(--line);max-width:720px;margin:0 auto}
+header.testa h1{font-size:22px;margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header.testa .ind{min-width:48px;min-height:48px;border:0;background:transparent;color:var(--mu);font-size:22px;border-radius:12px;padding:0 8px;flex:none}
+header.testa .ind.lab{font-size:16px;color:var(--tx)}
+#hd{background:var(--top)}
+nav.barra{max-width:720px;margin:0 auto}
+nav.barra .tab{font-size:13px}
+nav.barra .tab .pal{position:absolute;top:6px;left:calc(50% + 10px);width:10px;height:10px;border-radius:50%;background:var(--ac)}
+.sub2{color:var(--mu);font-size:16px;margin:4px 0 12px}
+.grande{font-size:32px;font-weight:700;margin:2px 0;font-variant-numeric:tabular-nums}
+.top-card{display:block;width:100%;text-align:left;background:var(--pan);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 14px;min-height:96px}
+.top-card .sub2{margin:0;font-size:14px}
+.tessere{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.tessera{min-height:104px;background:var(--pan);border:1px solid var(--line);border-radius:16px;color:var(--tx);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;padding:12px 14px;font-size:16px;font-weight:600;text-align:left}
+.tessera b{font-size:26px;line-height:1}
+.tessera small{color:var(--mu);font-weight:400;font-size:13px}
+button.pri.largo{width:100%;min-height:52px;font-size:18px}
+.riga{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:56px;padding:0 14px;background:var(--pan);border:1px solid var(--line);border-radius:14px;color:var(--tx);font-size:16px;margin:0 0 8px;text-align:left}
+.riga span{color:var(--mu);font-size:14px;flex:none}
+.riga .nuovo{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--ac);margin-left:8px}
+.vuoto{text-align:center;padding:36px 12px}
+.vuoto .ico{font-size:44px}
+.vuoto p{color:var(--mu);margin:8px 0 20px}
+.avviso{background:var(--ac-bg);border:1px solid var(--ac);border-radius:14px;padding:12px 14px;margin:0 0 14px}
+.avviso p{margin:0 0 10px}
+.avviso .btns{margin-top:0}
+.versione{color:var(--mu);font-size:13px;text-align:center;margin:24px 0 8px}
+button:active,.tessera:active,.riga:active,.tab:active,.top-card:active{filter:brightness(1.35)}
+/* testi mai sotto 13 px, tocchi mai sotto 48 px */
+.pill{font-size:13px}.olab{font-size:13px}.stat .l{font-size:13px}.dh{font-size:13px}.cl .n{font-size:13px}.cl .t{font-size:13px}
+.star{width:48px;min-height:48px;display:flex;align-items:center;justify-content:center}.tm .x{width:48px}
+.it small,.it .l{font-size:14px}.note{font-size:14px}.item .b{font-size:14px}
+.it .rp{min-width:48px;min-height:48px;display:flex;align-items:center;justify-content:center;padding:0}
+.gtop .back{min-height:48px}
+/* conferma con Annulla */
+#toast{display:none;justify-content:space-between;align-items:center;gap:8px;width:calc(100% - 24px);max-width:420px;text-align:left;padding:6px 8px 6px 14px;min-height:52px}
+#toast button{background:transparent;border:0;color:var(--tx);font-weight:700;min-height:48px;padding:0 10px}
+/* mini-tutorial di 3 schede */
+.vela{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:flex-end;justify-content:center;z-index:70}
+.vela[hidden]{display:none}
+.fg{width:100%;max-width:420px;background:var(--pan);border-radius:20px 20px 0 0;padding:24px 16px calc(16px + env(safe-area-inset-bottom));text-align:center}
+.fg .ico{font-size:56px}
+.fg h2{font-size:24px;margin:8px 0}
+.fg p{color:var(--mu);margin:0 0 20px}
+.punti{display:flex;gap:8px;justify-content:center;margin:0 0 16px}
+.punti i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.punti i.on{background:var(--ac)}
+.fg .sec2{margin-top:8px;width:100%}
+.passi{padding-left:20px;margin:0}.passi li{margin:0 0 10px}
 </style>
 </head>
 <body>
-<div id="hd"></div>
-<main id="app"></main>
-<div id="toast"></div>
-<nav class="barra" id="bar"></nav>
-<div class="velo" id="nov" hidden><div class="card"><h2>Novità <span class="mu" id="nov-v"></span></h2>
-<ul><li>Buste: ora puoi segnare i contanti ricevuti per gli straordinari. Scegli il mese, scrivi la cifra (e se vuoi una nota). Più cifre nello stesso mese si sommano.</li><li>Ogni mese mostra: busta + contanti = totale. Puoi modificare o cancellare ogni cifra.</li><li>I contanti restano solo in MotorHub, non sono collegati a Soldi.</li></ul>
-<button class="pri grande" onclick="closeNov()">Ok, ho capito</button></div></div>
+<div id="hd"><header class="testa"><h1>MotorHub</h1></header></div>
+<main id="app"><div class="vuoto" id="avvio"><div class="ico">🔧</div><p>Apro MotorHub…</p></div></main>
+<div id="toast" role="status"><span id="toast-t"></span><button id="toast-annulla" data-n="annulla" hidden>Annulla</button></div>
+<nav class="barra" id="bar" aria-label="Sezioni"></nav>
+<div class="vela" id="tutorial" hidden><div class="fg" role="dialog" aria-label="Come funziona">
+  <div class="ico" id="t-ico"></div><h2 id="t-tit"></h2><p id="t-txt"></p>
+  <div class="punti" id="t-punti"></div>
+  <button class="pri largo" id="t-avanti" data-n="tutorial-avanti">Avanti</button><button class="sec2" id="t-salta" data-n="tutorial-salta">Salta</button>
+</div></div>
+<script>
+// Se l'avvio si blocca (memoria del telefono che non risponde) lo dico e do un tasto, invece dello schermo vuoto
+setTimeout(()=>{const a=document.getElementById('avvio');if(a)a.innerHTML='<div class="ico">⏳</div><p>Ci metto più del solito ad aprire i dati del telefono.</p><button class="pri largo" onclick="location.reload()">Riprova</button>'},6000);
+</script>
+<script src="uso.js"></script>
 
 <script>
 // ---------- Archivio (IndexedDB) ----------
@@ -329,11 +386,12 @@ const dbSet=async(k,v)=>{const d=await idb();return new Promise(ok=>{const t=d.t
 const dbDel=async k=>{const d=await idb();return new Promise(ok=>{const t=d.transaction(ST,'readwrite');t.objectStore(ST).delete(k);t.oncomplete=ok})};
 
 let motors=[];            // {id,brand,model,type,notes,hasPdf,procs:[{id,title,steps:[]}]}
-let view={name:'list'};   // list | motor | editMotor | editProc | menu
+let view={name:'home'};   // home | list (Manuali) | slips (Buste) | menu (Altro) | schermate secondarie
+let lastScreen='';
 let q='',brandF='';
 let cfg={token:'',expiry:'',status:null,lastSync:''};  // chiave, scadenza chiave, esito controllo automatico
 let usage=[];                                         // registro d'uso (ultimi 300 eventi)
-const REPO='andreaguiotto02-8/motorhub-data',REPO_S='andreaguiotto02-8/motorhub-condiviso',APPV='3.14',VAPID_PUB='BExWJxTdM5CP78JI06UP1iG3-F9NKVdNJZrRjlzuPNuyNQNDguUwbmalw8X-jER159cPCO_lUhOsSpbmHFL5i90';
+const REPO='andreaguiotto02-8/motorhub-data',REPO_S='andreaguiotto02-8/motorhub-condiviso',APPV='3.15',VAPID_PUB='BExWJxTdM5CP78JI06UP1iG3-F9NKVdNJZrRjlzuPNuyNQNDguUwbmalw8X-jER159cPCO_lUhOsSpbmHFL5i90';
 
 const save=async()=>{await dbSet('motors',motors);schedulePush()};
 const saveCfg=()=>dbSet('cfg',cfg);
@@ -348,29 +406,42 @@ const saveSlips=async()=>{await dbSet('payslips',payslips);schedulePush()};
 const saveCash=async()=>{await dbSet('cash',cash);schedulePush()};
 const saveReports=async()=>{await dbSet('reports',reports);schedulePush()};
 const saveHours=async()=>{await dbSet('hours',hoursData);schedulePush()};
-// ---------- Barra (PC: voci in alto; telefono: icone in basso) ----------
-const TABOF={list:'list',motor:'list',editMotor:'list',editProc:'list',hours:'hours',slips:'slips',slip:'slips',addSlip:'slips',cash:'slips',editCash:'slips',notes:'notes',editNote:'notes',menu:'menu',inbox:'menu',report:'menu'};
+// ---------- Barra in basso (una sola, anche sul PC): Home · Buste · Manuali · Altro ----------
+// I colleghi non hanno buste: per loro la seconda voce è Note.
+const TABOF={home:'home',hours:'home',carica:'home',pickMotor:'home',notes:'notes',editNote:'notes',
+  list:'list',motor:'list',editMotor:'list',editProc:'list',slips:'slips',slip:'slips',addSlip:'slips',cash:'slips',editCash:'slips',
+  menu:'menu',inbox:'menu',report:'menu',novita:'menu',impostazioni:'menu',segnalazioni:'menu',backup:'menu',guidaDett:'menu'};
 const ICON={
- list:'<svg viewBox="0 0 24 24"><rect x="3" y="8" width="13" height="8" rx="2"/><path d="M16 10h3v4h-3M6 8V6h5v2"/></svg>',
- hours:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
- slips:'<svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 13h5M10 17h5"/></svg>',
- notes:'<svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg>',
- menu:'<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'};
-function navItems(){return [['list','Motori'],...(cfg.personal?[['hours','Orari'],['slips','Buste']]:[]),['notes','Note'],['menu','Menu',inbox.length+sharedPending.length]]}
+ home:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10H3z"/></svg>',
+ list:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg>',
+ slips:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 13h5M10 17h5"/></svg>',
+ notes:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg>',
+ menu:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>'};
+function navItems(){return [['home','Home'],...(cfg.personal?[['slips','Buste'],['list','Manuali']]:[['list','Manuali'],['notes','Note']]),['menu','Altro',inbox.length+sharedPending.length]]}
+const MAIN=()=>navItems().map(x=>x[0]);
+const novDaVedere=()=>cfg.seenVer!==APPV;
+// titolo di una riga; «Indietro» in alto a sinistra nelle schermate che non sono voci della barra
 function head(back,title,label){
   const a=TABOF[view.name]||'',it=navItems();
-  $('hd').innerHTML=`<header class="top"><span class="logo">MotorHub</span><small class="mu">v${APPV}</small><nav>${it.map(([k,l])=>`<button class="${a===k?'act':''}" ${a===k?'aria-current="page"':''} onclick="go('${k}')">${l}</button>`).join('')}</nav></header>${back?`<div class="sub"><button class="back" onclick="${back}">‹ ${label||'Indietro'}</button><b>${title}</b></div>`:''}`;
-  $('bar').innerHTML=it.map(([k,l,n])=>`<button class="tab" ${a===k?'aria-current="page"':''} onclick="go('${k}')">${ICON[k]}${l}${n?`<i class="badge">${n}</i>`:''}</button>`).join('');
+  const T={home:'Home',slips:'Buste',list:'Manuali',notes:'Note',menu:'Altro'};
+  const t=title||T[view.name]||'MotorHub';
+  const txt=label==='Annulla';
+  $('hd').innerHTML=`<header class="testa">${back?`<button class="ind${txt?' lab':''}" aria-label="${txt?'Annulla':'Indietro'}" data-n="indietro" onclick="${back}">${txt?'Annulla':'←'}</button>`:''}<h1>${t}</h1>${!back?`<button class="ind" aria-label="Come funziona" data-n="aiuto" onclick="tutorial(0)">?</button>`:''}</header>`;
+  $('bar').innerHTML=it.map(([k,l,n])=>`<button class="tab" data-n="tab-${k}" ${a===k?'aria-current="page"':''} onclick="go('${k}')">${ICON[k]}${l}${n?`<i class="badge">${n}</i>`:(k==='menu'&&novDaVedere()?'<i class="pal" aria-label="Novità da vedere"></i>':'')}</button>`).join('');
 }
 // voci che si aprono (si ricorda quali sono aperte)
 const openDet=new Set();
 const det=(id,t,body)=>`<details class="det" ${openDet.has(id)?'open':''} ontoggle="togDet('${id}',this.open)"><summary>${t}</summary>${body}</details>`;
 function togDet(id,o){o?openDet.add(id):openDet.delete(id)}
-// schermata Novità
-function showNov(){$('nov-v').textContent='v'+APPV;$('nov').hidden=false}
-function closeNov(){$('nov').hidden=true}
-addEventListener('keydown',e=>{if(!document.getElementById('nov').hidden&&(e.key==='Escape'||e.key==='Enter')){e.preventDefault();closeNov()}});
-document.getElementById('nov').addEventListener('click',e=>{if(e.target.id==='nov')closeNov()});
+// Novità: non è più un riquadro sopra l'app; si legge da Altro → Novità (pallino arancione finché non la apri)
+const NOVITA=[
+ 'Nuova Home: in alto l\'ultima busta, poi il tasto arancione «Segna orario» per l\'entrata o l\'uscita di oggi.',
+ 'Dalla Home con un tocco: Orari del mese, Cerca nei manuali, Carica documento (busta o manuale) e Note.',
+ 'Barra in basso: Home, Buste, Manuali (prima «Motori») e Altro (prima «Menu»).',
+ 'Spostati: Orari e Note ora si aprono dalla Home; chiave, colleghi e notifiche sono in Altro → Impostazioni; Ricevuti, Segnalazioni e Copia di sicurezza sono in Altro.',
+ 'Dopo ogni salvataggio compare una conferma con «Annulla» per 5 secondi.',
+ '«Come funziona» in Altro (o il «?» in alto) rimostra la guida in 3 schede.',
+ 'Nessun dato cambiato: motori, procedure, orari, buste e contanti sono quelli di prima.'];
 const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const toMin=t=>{if(!t)return 0;const [h,m]=t.split(':').map(Number);return h*60+m};
 const dayMin=d=>d&&d.in&&d.out?Math.max(0,toMin(d.out)-toMin(d.in)-(+d.lunch||0)):0;
@@ -401,7 +472,11 @@ function log(type,info){
   usage.push({t:new Date().toISOString(),type,info:info||''});
   if(usage.length>300)usage=usage.slice(-300);
   dbSet('usage',usage);
+  // misura d'uso anonima: solo un nome fisso dell'errore, mai il messaggio
+  if(type==='error'){const k=String(info||'').split(':')[0].trim(),OK=['sync','aggiornamento','pdf','busta','mese busta','condiviso','notifiche','invio','condividi busta'];uso('errore',OK.includes(k)?k.replace(/ /g,'-'):'altro')}
 }
+// Misura d'uso (d03): solo nomi fissi scritti qui nel codice (schermate, tasti, azioni). Mai testi, cifre, nomi di motori o buste.
+function uso(f,n){try{window.Uso&&Uso[f](n)}catch(e){}}
 addEventListener('error',e=>log('error',String(e.message||e).slice(0,200)));
 addEventListener('unhandledrejection',e=>log('error',String(e.reason).slice(0,200)));
 
@@ -508,16 +583,32 @@ async function uploadPdf(id,f){
 function daysLeft(){if(!cfg.expiry)return null;return Math.ceil((new Date(cfg.expiry+'T23:59:59')-new Date())/864e5)}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',1800)}
+// conferma di una riga; se c'è «annulla», il tasto Annulla resta 5 secondi e rimette com'era prima
+let toastT,toastUndo=null;
+function toast(t,annulla){
+  const e=$('toast');$('toast-t').textContent=t;toastUndo=annulla||null;$('toast-annulla').hidden=!annulla;
+  e.style.display='flex';clearTimeout(toastT);toastT=setTimeout(()=>{e.style.display='none';toastUndo=null},annulla?5000:2500);
+}
+document.getElementById('toast-annulla').addEventListener('click',async()=>{const f=toastUndo;toastUndo=null;$('toast').style.display='none';if(f){await f();uso('tasto','annulla');toast('Annullato')}});
+const copia=x=>x===undefined?undefined:JSON.parse(JSON.stringify(x));
 const $=id=>document.getElementById(id);
 
 // ---------- Schermate ----------
 function render(){
   const hd=$('hd'),app=$('app');
-  $('bar').hidden=['guide','tutorial'].includes(view.name);
-  if(!cfg.personal&&['hours','slips','slip','addSlip'].includes(view.name))view={name:'list'};
+  $('bar').hidden=view.name==='guide';
+  if(view.name==='tutorial')view={name:'home'};
+  if(!cfg.personal&&['hours','slips','slip','addSlip','cash','editCash','segnalazioni'].includes(view.name))view={name:'home'};
+  if(view.name!==lastScreen){lastScreen=view.name;uso('schermata',view.name)}
+  if(view.name==='home') return renderHome(hd,app);
+  if(view.name==='carica') return renderCarica(hd,app);
+  if(view.name==='pickMotor') return renderPickMotor(hd,app);
+  if(view.name==='novita') return renderNovita(hd,app);
+  if(view.name==='impostazioni') return renderImpostazioni(hd,app);
+  if(view.name==='segnalazioni') return renderSegnalazioni(hd,app);
+  if(view.name==='backup') return renderBackup(hd,app);
+  if(view.name==='guidaDett') return renderGuidaDett(hd,app);
   if(view.name==='inbox') return renderInbox(hd,app);
-  if(view.name==='tutorial') return renderTutorial(hd,app);
   if(view.name==='list') return renderList(hd,app);
   if(view.name==='motor') return renderMotor(hd,app);
   if(view.name==='editMotor') return renderEditMotor(hd,app);
@@ -538,14 +629,15 @@ function render(){
 function renderList(hd,app){
   const brands=[...new Set(motors.map(m=>m.brand).filter(Boolean))].sort();
   head();
-  const dl=daysLeft();
-  const warn=cfg.token&&dl!==null&&dl<=30?`<div class="banner" onclick="go('menu')">${dl<0?'La chiave di collegamento è scaduta.':'La chiave di collegamento scade tra '+dl+' giorni.'} Tocca qui per rinnovarla. Ricorda anche la chiave di Koalendario (archivio koalendario-data), che scade lo stesso giorno.</div>`:'';
-  const nIn=inbox.length+sharedPending.length;const inb=nIn?`<div class="banner" onclick="go('inbox')">📥 Hai ${nIn} ${nIn===1?'motore ricevuto':'motori ricevuti'}. Tocca per vederli.</div>`:'';
-  const unl=!cfg.personal&&!cfg.sharedToken?`<div class="banner"><b>App non ancora collegata ai colleghi.</b><br>Copia il codice ricevuto su WhatsApp (tienilo premuto → Copia), poi tocca il pulsante.<br><button class="ok block" onclick="pasteCode()">📋 Incolla il codice</button></div>`:'';
-  app.innerHTML=unl+inb+warn+`<input id="q" type="search" placeholder="Cerca motore, marca o procedura…" value="${esc(q)}">
-  <div class="chips"><div class="chip ${brandF?'':'on'}" onclick="setBrand('')">Tutti</div>${brands.map(b=>`<div class="chip ${brandF===b?'on':''}" data-b="${esc(b)}" onclick="setBrand(this.dataset.b)">${esc(b)}</div>`).join('')}</div>`+'<div id="lst"></div><button class="pri fab" onclick="newMotor()">+ Motore</button>';
+  if(!motors.length){
+    app.innerHTML=`<div class="vuoto"><div class="ico">📘</div><p>Nessun motore ancora. Aggiungi il primo e allega il suo manuale: le procedure arrivano da sole.</p><button class="pri largo" data-n="aggiungi-motore" onclick="newMotor()">Aggiungi motore</button></div>`;
+    return;
+  }
+  app.innerHTML=`<input id="q" type="search" aria-label="Cerca" placeholder="Cerca motore, marca o procedura…" value="${esc(q)}">
+  ${brands.length>1?`<div class="chips"><button class="chip ${brandF?'':'on'}" onclick="setBrand('')">Tutti</button>${brands.map(b=>`<button class="chip ${brandF===b?'on':''}" data-b="${esc(b)}" onclick="setBrand(this.dataset.b)">${esc(b)}</button>`).join('')}</div>`:''}`+'<div id="lst"></div><button class="pri fab" data-n="aggiungi-motore" onclick="newMotor()">Aggiungi motore</button>';
   $('q').oninput=e=>{q=e.target.value;list()};
   list();
+  if(view.focus){view.focus=false;$('q').focus()}
 }
 function list(){
   const t=q.toLowerCase().trim();
@@ -553,12 +645,81 @@ function list(){
     .sort((a,b)=>(a.brand+a.model).localeCompare(b.brand+b.model));
   $('lst').innerHTML=r.length?r.map(m=>`<div class="item" onclick="openMotor('${m.id}')"><div class="m">${esc(m.model)}</div><div class="b">${esc(m.brand)}${m.type?' · '+esc(m.type):''}</div>
    <span class="pill">${m.procs.length} procedure</span>${m.hasPdf?'<span class="pill on">PDF</span>':''}</div>`).join('')
-   :`<div class="empty">${motors.length?'Nessun risultato':'Nessun motore.<br>Premi “+ Motore” per iniziare.'}</div>`;
+   :`<div class="vuoto"><div class="ico">🔎</div><p>Nessun motore trovato. Prova con un'altra parola o togli il filtro.</p><button class="sec2" style="min-width:60%" onclick="q='';brandF='';render()">Mostra tutti</button></div>`;
   if(!r.length&&t.length>=3)log('ricerca_senza_risultati',t);
 }
 function setBrand(b){brandF=b;render()}
-function go(n,extra={}){view={name:n,...extra};render();scrollTo(0,0)}
-function openMotor(id){go('motor',{id})}
+function go(n,extra={}){
+  if(view.name==='addSlip'&&n!=='slip')uso('abbandono','carica-busta');
+  view={name:n,...extra};render();scrollTo(0,0);
+}
+function openMotor(id){if(view.name==='list'&&(q||brandF))uso('ok','cerca-manuale');go('motor',{id})}
+
+// ---------- Home ----------
+// Una cosa grande (l'ultima busta), un solo bottone arancione (Segna orario), 4 tessere. Al massimo un avviso.
+function avvisoHome(){
+  const dl=daysLeft(),nIn=inbox.length+sharedPending.length;
+  if(cfg.token&&dl!==null&&dl<=30)return `<div class="avviso"><p>${dl<0?'La chiave di collegamento è scaduta: buste e manuali non arrivano più.':'La chiave di collegamento scade tra '+dl+' giorni.'}</p><button style="width:100%" data-n="rinnova-chiave" onclick="go('impostazioni')">Rinnova la chiave</button></div>`;
+  if(nIn)return `<div class="avviso"><p>📥 Hai ${nIn} ${nIn===1?'motore ricevuto':'motori ricevuti'} da guardare.</p><button style="width:100%" data-n="vedi-ricevuti" onclick="go('inbox')">Vedi i ricevuti</button></div>`;
+  if(cfg.personal&&!cfg.token)return `<div class="avviso"><p>Manca la chiave di collegamento: le buste non vengono lette e i dati restano solo su questo telefono.</p><button style="width:100%" data-n="inserisci-chiave" onclick="go('impostazioni')">Inserisci la chiave</button></div>`;
+  if(!cfg.personal&&!cfg.sharedToken)return `<div class="avviso"><p>L'app non è ancora collegata ai colleghi. Copia il codice ricevuto su WhatsApp, poi tocca qui sotto.</p><button style="width:100%" data-n="incolla-codice" onclick="pasteCode()">Incolla il codice</button></div>`;
+  return '';
+}
+function ultimaBusta(){
+  const p=[...payslips].sort((a,b)=>b.ym.localeCompare(a.ym)||(b.n||1)-(a.n||1))[0];
+  if(!p)return `<button class="top-card" data-n="home-busta" onclick="go('addSlip')"><div class="sub2">Ultima busta</div><div class="grande">—</div><div class="sub2">Nessuna busta ancora. Tocca per caricare il PDF.</div></button>`;
+  const d=slipData[p.id],h=d&&(d.highlights||[]).find(x=>/netto/i.test(x.label));
+  // l'importo è mostrato esattamente come è scritto nella busta (mai ricalcolato)
+  return `<button class="top-card" data-n="home-busta" onclick="uso('inizia','apri-busta');go('slip',{id:'${p.id}'});uso('ok','apri-busta')"><div class="sub2">Ultima busta · ${slipName(p).replace('Busta ','')}</div>
+   ${h?`<div class="grande">${esc(h.value)}</div><div class="sub2">${esc(h.label)} · tocca per il dettaglio</div>`:`<div class="grande">In lettura</div><div class="sub2">I numeri arrivano di solito entro un'ora.</div>`}</button>`;
+}
+function oggiTesto(){
+  const x=hoursData.days[today()];
+  if(!x)return 'Oggi non hai ancora segnato niente.';
+  if(x.in&&!x.out)return 'Oggi: entrata '+x.in+', uscita da segnare.';
+  if(!x.in&&x.out)return 'Oggi: uscita '+x.out+', entrata da segnare.';
+  return 'Oggi: '+x.in+' – '+x.out+' · '+fmt(dayCalc(today()).tot)+' ore.';
+}
+function renderHome(hd,app){
+  head();
+  const t=(ico,lab,sub,go_,n)=>`<button class="tessera" data-n="${n}" onclick="${go_}"><b>${ico}</b><span>${lab}</span>${sub?`<small>${sub}</small>`:''}</button>`;
+  if(cfg.personal){
+    app.innerHTML=avvisoHome()+ultimaBusta()+`<p class="sub2">${oggiTesto()}</p>
+    <button class="pri largo" data-n="segna-orario" onclick="segnaOrario()">Segna orario</button>
+    <div class="tessere">${t('🕒','Orari del mese','','go(\'hours\')','tessera-orari')}${t('🔎','Cerca nei manuali','','cercaManuali()','tessera-cerca')}${t('📄','Carica documento','busta o manuale','go(\'carica\')','tessera-carica')}${t('📝','Note',notes.length?notes.length+(notes.length===1?' nota':' note'):'','go(\'notes\')','tessera-note')}</div>`;
+  }else{
+    const np=motors.reduce((a,m)=>a+m.procs.length,0);
+    app.innerHTML=avvisoHome()+`<div class="top-card" style="min-height:0"><div class="sub2">Nel tuo telefono</div><div class="grande">${np} procedure</div><div class="sub2">di ${motors.length} ${motors.length===1?'motore':'motori'}</div></div>
+    <button class="pri largo" data-n="cerca-procedura" onclick="cercaManuali()">Cerca una procedura</button>
+    <div class="tessere">${t('📘','Manuali','','go(\'list\')','tessera-manuali')}${t('📎','Carica manuale','','go(\'pickMotor\')','tessera-carica')}${t('📥','Ricevuti',(inbox.length+sharedPending.length)||'','go(\'inbox\')','tessera-ricevuti')}${t('➕','Aggiungi motore','','newMotor()','tessera-motore')}</div>`;
+  }
+}
+function segnaOrario(){uso('inizia','segna-orario');openDay(today())}
+function cercaManuali(){uso('inizia','cerca-manuale');q='';brandF='';go('list',{focus:true})}
+
+// ---------- Carica documento: busta paga o manuale ----------
+function renderCarica(hd,app){
+  head(`go('home')`,'Carica documento');
+  app.innerHTML=`<p class="sub2">Cosa vuoi caricare?</p>
+  <button class="riga" data-n="carica-busta" onclick="go('addSlip')">📄 Busta paga (PDF)<span>›</span></button>
+  <button class="riga" data-n="carica-manuale" onclick="go('pickMotor')">📘 Manuale di un motore (PDF)<span>›</span></button>`;
+}
+function renderPickMotor(hd,app){
+  head(cfg.personal?`go('carica')`:`go('home')`,'Di quale motore?');
+  const l=[...motors].sort((a,b)=>(a.brand+a.model).localeCompare(b.brand+b.model));
+  app.innerHTML=(l.length?`<p class="sub2">Tocca il motore: poi scegli il PDF del manuale.</p>`+l.map(m=>`<button class="riga" onclick="pickPdfFor('${m.id}')">${esc(m.brand)} ${esc(m.model)}<span>${m.hasPdf?'ha già il PDF':'›'}</span></button>`).join('')
+   +`<button class="sec2" style="width:100%;margin-top:8px" data-n="nuovo-motore" onclick="newMotor()">È un motore nuovo: aggiungilo</button>`
+   :`<div class="vuoto"><div class="ico">📘</div><p>Nessun motore ancora. Aggiungilo, poi allega il manuale.</p><button class="pri largo" data-n="aggiungi-motore" onclick="newMotor()">Aggiungi motore</button></div>`)
+   +`<input type="file" id="pdfPick" accept="application/pdf" hidden>`;
+}
+let pickFor=null;
+function pickPdfFor(id){
+  pickFor=id;uso('inizia','carica-manuale');const inp=$('pdfPick');
+  inp.onchange=async e=>{const f=e.target.files[0],m=motors.find(x=>x.id===pickFor);if(!f||!m)return;await attachPdf(m,f);go('motor',{id:m.id})};
+  inp.click();
+}
+// stesso salvataggio di «Allega PDF» nel motore
+async function attachPdf(m,f){await dbSet('pdf:'+m.id,f);m.hasPdf=true;m.pdfName=f.name;await save();uso('ok','carica-manuale');toast('PDF salvato');uploadPdf(m.id,f)}
 
 const stepH=t=>esc(t).replace(/▲/g,'<span class="k u">▲</span>').replace(/■/g,'<span class="k n">■</span>').replace(/▼/g,'<span class="k d">▼</span>');
 function filterProcs(q){q=q.trim().toLowerCase();document.querySelectorAll('.proc').forEach(d=>{d.style.display=!q||d.dataset.t.includes(q)?'':'none'})}
@@ -573,17 +734,18 @@ function renderMotor(hd,app){
   app.innerHTML=`<div class="b mu">${esc(m.brand)}${m.type?' · '+esc(m.type):''}</div>
   ${m.notes?`<p class="note">${esc(m.notes)}</p>`:''}
   <div class="row" style="margin:10px 0">
-    ${m.hasPdf?'<button onclick="openPdf()">📄 Apri PDF</button>':''}
-    <button onclick="pickPdf()">${m.hasPdf?'Cambia PDF':'📎 Allega PDF'}</button>
-    <button onclick="go('editMotor',{id:'${m.id}'})">Modifica</button>
-    <button onclick="shareMotor('${m.id}')">📤 Invia</button>
+    ${m.hasPdf?'<button data-n="apri-pdf" onclick="openPdf()">📄 Apri il manuale</button>':''}
+    <button data-n="allega-pdf" onclick="pickPdf()">${m.hasPdf?'Cambia il PDF':'📎 Allega il manuale'}</button>
+    <button data-n="modifica-motore" onclick="go('editMotor',{id:'${m.id}'})">Modifica</button>
+    <button data-n="invia-motore" onclick="shareMotor('${m.id}')">📤 Manda ai colleghi</button>
   </div>
   <input type="file" id="pdfIn" accept="application/pdf" hidden>
+  ${!m.procs.length?`<div class="vuoto"><div class="ico">📋</div><p>Nessuna procedura ancora. Scrivila tu, oppure allega il manuale: le procedure arrivano da sole.</p><button class="pri largo" data-n="aggiungi-procedura" onclick="go('editProc',{id:'${m.id}',pid:null})">Aggiungi procedura</button></div>`:`
   ${favs.length?`<h2>★ Preferite</h2>${favs.map(procH).join('')}<h2>Altre procedure (${rest.length})</h2>`:`<h2>Procedure (${m.procs.length})</h2>`}
-  ${m.procs.length>6?'<input class="srch" type="search" placeholder="Cerca una procedura…" oninput="filterProcs(this.value)">':''}
-  ${rest.map(procH).join('')||(favs.length?'':'<div class="empty" style="margin:20px 0">Nessuna procedura ancora.</div>')}
-  <button class="pri fab" onclick="go('editProc',{id:'${m.id}',pid:null})">+ Procedura</button>`;
-  $('pdfIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;await dbSet('pdf:'+m.id,f);m.hasPdf=true;m.pdfName=f.name;await save();toast('PDF salvato');render();uploadPdf(m.id,f)};
+  ${m.procs.length>6?'<input class="srch" type="search" aria-label="Cerca una procedura" placeholder="Cerca una procedura…" oninput="filterProcs(this.value)">':''}
+  ${rest.map(procH).join('')}
+  <button class="pri fab" data-n="aggiungi-procedura" onclick="go('editProc',{id:'${m.id}',pid:null})">Aggiungi procedura</button>`}`;
+  $('pdfIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;uso('inizia','carica-manuale');await attachPdf(m,f);render()};
 }
 // ---------- Guida passo passo (una schermata = un passaggio) ----------
 // guide.json contiene le versioni semplificate, riconosciute dall'impronta di titolo + passi originali:
@@ -649,7 +811,8 @@ async function openPdf(){
 }
 async function delProc(pid){
   if(!confirm('Eliminare questa procedura?'))return;
-  const m=motors.find(x=>x.id===view.id);m.procs=m.procs.filter(p=>p.id!==pid);await save();render();
+  const m=motors.find(x=>x.id===view.id),prima=copia(m.procs);m.procs=m.procs.filter(p=>p.id!==pid);await save();render();
+  toast('Procedura eliminata',async()=>{m.procs=prima;await save();render()});
 }
 
 function renderEditMotor(hd,app){
@@ -666,14 +829,18 @@ function renderEditMotor(hd,app){
 async function saveMotor(){
   const brand=$('f_brand').value.trim(),model=$('f_model').value.trim();
   if(!brand||!model)return toast('Servono marca e modello');
+  const prima=copia(motors);
   let m=motors.find(x=>x.id===view.id);
   if(!m){m={id:uid(),procs:[],hasPdf:false};motors.push(m)}
   Object.assign(m,{brand,model,type:$('f_type').value.trim(),notes:$('f_notes').value.trim()});
-  await save();toast('Salvato');go('motor',{id:m.id});
+  await save();go('motor',{id:m.id});
+  toast('Motore salvato',async()=>{motors=prima;await save();if(view.id&&!motors.find(x=>x.id===view.id))go('list');else render()});
 }
 async function delMotor(){
   if(!confirm('Eliminare il motore con tutte le sue procedure e il PDF?'))return;
-  motors=motors.filter(x=>x.id!==view.id);await dbDel('pdf:'+view.id);await save();go('list');
+  const id=view.id,prima=copia(motors),pdf=await dbGet('pdf:'+id);
+  motors=motors.filter(x=>x.id!==id);await dbDel('pdf:'+id);await save();go('list');
+  toast('Motore eliminato',async()=>{motors=prima;if(pdf)await dbSet('pdf:'+id,pdf);await save();render()});
 }
 function newMotor(){go('editMotor',{id:null})}
 
@@ -689,26 +856,29 @@ async function saveProc(){
   const title=$('p_title').value.trim();const steps=$('p_steps').value.split('\n').map(s=>s.trim().replace(/^\d+[.)]\s*/,'')).filter(Boolean);
   if(!title||!steps.length)return toast('Servono titolo e almeno un passo');
   const m=motors.find(x=>x.id===view.id);let p=m.procs.find(x=>x.id===view.pid);
+  const prima=copia(m.procs);
   if(!p){p={id:uid()};m.procs.push(p)}
-  p.title=title;p.steps=steps;delete p.source;await save();toast('Salvato');go('motor',{id:m.id});
+  p.title=title;p.steps=steps;delete p.source;await save();go('motor',{id:m.id});
+  toast('Procedura salvata',async()=>{m.procs=prima;await save();render()});
 }
 
 function renderHours(hd,app){
   const ym=view.ym||today().slice(0,7),[Y,M]=ym.split('-').map(Number);
   const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
   const label=new Date(Y,M-1,1).toLocaleDateString('it-IT',{month:'long',year:'numeric'});
-  head();
+  head(`go('home')`,'Orari');
   const all=Object.keys(hoursData.days),days=all.filter(d=>d.startsWith(ym)).sort();
   const sum=k=>days.reduce((a,d)=>a+dayCalc(d)[k],0),tot=sum('tot'),otm=sum('ot'),festm=sum('fest');
   const td=today(),dim=new Date(Y,M,0).getDate(),lead=(new Date(Y,M-1,1).getDay()+6)%7;
   let cells=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'].map(x=>`<div class="dh">${x}</div>`).join('')+'<div class="cl bl"></div>'.repeat(lead);
   for(let i=1;i<=dim;i++){
     const k=ym+'-'+String(i).padStart(2,'0'),x=hoursData.days[k];
-    cells+=`<div class="cl${x?(x.in&&x.out?' ok':' pt'):''}${isFest(k)?' fs':''}${k===td?' td':''}" onclick="openDay('${k}')"><div class="n">${i}</div>${x?`<div class="t">${x.in||'…'}</div><div class="t">${x.out||'…'}</div>`:''}</div>`;
+    cells+=`<div class="cl${x?(x.in&&x.out?' ok':' pt'):''}${isFest(k)?' fs':''}${k===td?' td':''}" role="button" aria-label="Giorno ${i}" onclick="uso('inizia','segna-orario');openDay('${k}')"><div class="n">${i}</div>${x?`<div class="t">${x.in||'…'}</div><div class="t">${x.out||'…'}</div>`:''}</div>`;
   }
   const weeks=[...new Set(days.map(monday))].sort();
   const wsum=(w,f)=>all.filter(d=>monday(d)===w).reduce((a,d)=>a+f(d),0);
-  app.innerHTML=`<div class="mnav"><button class="s" onclick="go('hours',{ym:'${key(new Date(Y,M-2,1))}'})">‹</button><b>${label}</b><button class="s" onclick="go('hours',{ym:'${key(new Date(Y,M,1))}'})">›</button></div>
+  app.innerHTML=`<div class="mnav"><button class="s" aria-label="Mese prima" style="min-width:48px" onclick="go('hours',{ym:'${key(new Date(Y,M-2,1))}'})">‹</button><b>${label}</b><button class="s" aria-label="Mese dopo" style="min-width:48px" onclick="go('hours',{ym:'${key(new Date(Y,M,1))}'})">›</button></div>
+  ${days.length?'':`<p class="sub2">Nessun orario segnato in questo mese. Tocca un giorno del calendario, oppure «Segna orario» per oggi.</p>`}
   <div class="grid"><div class="stat"><div class="v">${fmt(dayCalc(td).tot)}</div><div class="l">Oggi</div></div>
   <div class="stat"><div class="v">${fmt(tot)}</div><div class="l">Ore del mese</div></div>
   <div class="stat ot"><div class="v">${fmt(otm)}</div><div class="l">Straord. mese</div></div></div>
@@ -720,18 +890,20 @@ function renderHours(hd,app){
   <label>Festività locali (giorno/mese, con la virgola). Domeniche e nazionali sono già comprese.</label>
   <input id="lh" value="${esc((hoursData.localHolidays||[]).map(x=>x.slice(3)+'/'+x.slice(0,2)).join(', '))}">
   <button style="width:100%" onclick="saveContract()">Salva</button>`)}
-  <button class="pri fab" onclick="openDay(today())">+ Oggi</button>`;
+  <button class="pri fab" data-n="segna-orario" onclick="segnaOrario()">Segna orario</button>`;
 }
 async function saveContract(){
   const v=parseFloat($('dh').value);if(!(v>0))return toast('Ore settimanali non valide');
   const l=[];for(const t of $('lh').value.split(',').map(x=>x.trim()).filter(Boolean)){const m=t.match(/^(\d{1,2})\/(\d{1,2})$/);if(!m)return toast('Festività non valida: '+t+' (scrivi giorno/mese, es. 11/11)');l.push(m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'))}
-  hoursData.weeklyHours=v;hoursData.dailyHours=v/5;hoursData.localHolidays=l;await saveHours();toast('Salvato');render();
+  const prima={w:hoursData.weeklyHours,d:hoursData.dailyHours,l:copia(hoursData.localHolidays)};
+  hoursData.weeklyHours=v;hoursData.dailyHours=v/5;hoursData.localHolidays=l;await saveHours();render();
+  toast('Contratto salvato',async()=>{hoursData.weeklyHours=prima.w;hoursData.dailyHours=prima.d;hoursData.localHolidays=prima.l;await saveHours();render()});
 }
 
 // pannello del giorno: tocchi un giorno del calendario. Si può segnare anche solo l'entrata o solo l'uscita
 let sheet=null;
 function openDay(ds){const x=hoursData.days[ds];sheet={ds,mode:x?'view':'edit',sug:!x};drawSheet()}
-function closeSheet(){sheet=null;const e=$('sheet');if(e)e.remove()}
+function closeSheet(salvato){if(sheet&&!salvato)uso('abbandono','segna-orario');sheet=null;const e=$('sheet');if(e)e.remove()}
 function editSheet(sug){sheet.mode='edit';sheet.sug=!!sug;drawSheet()}
 function drawSheet(){
   let e=$('sheet');if(!e){e=document.createElement('div');e.id='sheet';document.body.appendChild(e)}
@@ -756,7 +928,7 @@ function drawSheet(){
     <button class="pri" style="width:100%" onclick="saveDay()">Salva</button>
     ${(!x||!x.in)?'<button style="width:100%;margin-top:8px" onclick="saveDay(\'in\')">Salva solo entrata</button>':''}`;
   }
-  e.innerHTML=`<div class="bk" onclick="closeSheet()"></div><div class="pn"><div class="hd"><b style="text-transform:capitalize">${title}</b><button class="s" onclick="closeSheet()">✕</button></div>${body}</div>`;
+  e.innerHTML=`<div class="bk" onclick="closeSheet()"></div><div class="pn" role="dialog" aria-label="Orario del giorno"><div class="hd"><b style="text-transform:capitalize">${title}</b><button class="s" aria-label="Chiudi" style="min-width:48px" data-n="chiudi-giorno" onclick="closeSheet()">✕</button></div>${body}</div>`;
 }
 function step(id,d){
   const el=$(id);
@@ -771,18 +943,23 @@ async function saveDay(only){
     if(toMin(o)<=toMin(i))return toast("L'uscita deve essere dopo l'entrata");
     if(toMin(o)-toMin(i)<=l)return toast('La pausa è più lunga del turno');
   }
-  hoursData.days[sheet.ds]={in:i,out:o,lunch:l};await saveHours();closeSheet();toast('Salvato');render();
+  const ds=sheet.ds,prima=copia(hoursData.days[ds]);
+  hoursData.days[ds]={in:i,out:o,lunch:l};await saveHours();closeSheet(true);uso('ok','segna-orario');render();
+  toast(o?'Orario salvato':'Entrata salvata',async()=>{if(prima)hoursData.days[ds]=prima;else delete hoursData.days[ds];await saveHours();render()});
 }
 async function delDay(){
   if(!confirm('Eliminare questo giorno?'))return;
-  delete hoursData.days[sheet.ds];await saveHours();closeSheet();render();
+  const ds=sheet.ds,prima=copia(hoursData.days[ds]);
+  delete hoursData.days[ds];await saveHours();closeSheet(true);render();
+  toast('Giorno eliminato',async()=>{hoursData.days[ds]=prima;await saveHours();render()});
 }
 
 // ---------- Note di lavoro ----------
 function renderNotes(hd,app){
-  head();
+  if(cfg.personal)head(`go('home')`,'Note');else head();
   const l=[...notes].sort((a,b)=>b.t.localeCompare(a.t));
-  app.innerHTML=(l.map(n=>`<div class="item" onclick="go('editNote',{id:'${n.id}'})"><div class="m">${esc(n.title)}</div>${n.text?`<div class="nt">${esc(n.text)}</div>`:''}</div>`).join('')||'<div class="empty">Nessuna nota.<br>Premi “+ Nota” per scrivere la prima.</div>')+`<button class="pri fab" onclick="go('editNote',{id:null})">+ Nota</button>`;
+  app.innerHTML=l.length?l.map(n=>`<div class="item" onclick="go('editNote',{id:'${n.id}'})"><div class="m">${esc(n.title)}</div>${n.text?`<div class="nt">${esc(n.text)}</div>`:''}</div>`).join('')+`<button class="pri fab" data-n="scrivi-nota" onclick="go('editNote',{id:null})">Scrivi una nota</button>`
+   :`<div class="vuoto"><div class="ico">📝</div><p>Nessuna nota ancora. Scrivi un appunto di lavoro e lo ritrovi qui.</p><button class="pri largo" data-n="scrivi-nota" onclick="go('editNote',{id:null})">Scrivi una nota</button></div>`;
 }
 function renderEditNote(hd,app){
   const n=notes.find(x=>x.id===view.id)||{title:'',text:''};
@@ -795,14 +972,18 @@ function renderEditNote(hd,app){
 async function saveNote(){
   const title=$('n_title').value.trim(),text=$('n_text').value.trim();
   if(!title)return toast('Serve un titolo');
+  const prima=copia(notes);
   let n=notes.find(x=>x.id===view.id);
   if(!n){n={id:uid()};notes.push(n)}
   Object.assign(n,{title,text,t:new Date().toISOString()});
-  await saveNotes();toast('Salvata');go('notes');
+  await saveNotes();go('notes');
+  toast('Nota salvata',async()=>{notes=prima;await saveNotes();render()});
 }
 async function delNote(){
   if(!confirm('Eliminare questa nota?'))return;
+  const prima=copia(notes);
   notes=notes.filter(x=>x.id!==view.id);await saveNotes();go('notes');
+  toast('Nota eliminata',async()=>{notes=prima;await saveNotes();render()});
 }
 
 // ---------- Buste paga ----------
@@ -861,16 +1042,19 @@ async function readSlipMonth(f){
 function renderSlips(hd,app){
   head();
   const l=[...payslips].sort((a,b)=>b.ym.localeCompare(a.ym)||(a.n||1)-(b.n||1));
-  app.innerHTML=cashBox()+(l.map(p=>{const d=slipData[p.id];return `<div class="item" onclick="go('slip',{id:'${p.id}'})"><div class="m">${slipName(p)}</div>
-   ${d?(d.highlights||[]).map(h=>`<span class="pill">${esc(h.label)}: <b>${esc(h.value)}</b></span>`).join(''):'<span class="pill">in attesa di lettura</span>'}</div>`}).join('')||'<div class="empty">Nessuna busta paga.<br>Premi “+ Busta” per caricarla.</div>')+`<button class="pri fab" onclick="go('addSlip')">+ Busta</button>`;
+  const car=`<button class="pri largo" data-n="carica-busta" onclick="go('addSlip')">Carica busta</button>`;
+  app.innerHTML=(l.length?car+'<div style="height:12px"></div>'+l.map(p=>{const d=slipData[p.id];return `<div class="item" onclick="go('slip',{id:'${p.id}'})"><div class="m">${slipName(p)}</div>
+   ${d?(d.highlights||[]).map(h=>`<span class="pill">${esc(h.label)}: <b>${esc(h.value)}</b></span>`).join(''):'<span class="pill">in attesa di lettura</span>'}</div>`}).join('')
+   :`<div class="vuoto"><div class="ico">📄</div><p>Nessuna busta ancora. Carica il PDF della busta: la leggo e ti mostro i numeri.</p>${car}</div>`)+cashBox();
 }
 function renderAddSlip(hd,app){
+  if(!view.started){view.started=true;uso('inizia','carica-busta')}
   head(`go('slips')`,`Nuova busta paga`,'Annulla');
   app.innerHTML=`<label>File PDF della busta</label><input id="s_file" type="file" accept="application/pdf" onchange="slipPicked()">
   <div id="s_msg"></div>
   <label>Mese a cui si riferisce (tocca per correggere)</label><input id="s_ym" type="month" onchange="slipPreview()">
   <p class="note" id="s_name"></p>
-  <button class="pri" style="width:100%" onclick="saveSlip()">Carica</button>`;
+  <button class="pri" style="width:100%" data-n="salva-busta" onclick="saveSlip()">Salva la busta</button>`;
 }
 async function slipPicked(){
   const inp=$('s_file'),f=inp.files[0];if(!f)return;
@@ -894,10 +1078,15 @@ async function saveSlip(){
     id=uid();
     await dbSet('slip:'+id,f);
     payslips.push({id,ym,n:freeN(payslips,ym),name:f.name,checked:true});
-    await saveSlips();toast('Busta salvata');
+    await saveSlips();
   }finally{savingSlip=false}
-  go('slip',{id});
-  if(cfg.token)try{await ghPut('buste/'+id+'.pdf',await fileB64(f),'Busta '+ym);toast('Busta inviata per la lettura automatica')}catch(e){log('error','busta: '+e.message);toast('Busta non inviata (controlla la chiave)')}
+  uso('ok','carica-busta');go('slip',{id});
+  // invio per la lettura automatica dopo i 5 secondi dell'Annulla (il PDF resta identico, cambia solo dove viene copiato)
+  let annullata=false;
+  toast('Busta salvata',async()=>{annullata=true;payslips=payslips.filter(x=>x.id!==id);await dbDel('slip:'+id);await saveSlips();go('slips')});
+  await new Promise(k=>setTimeout(k,5200));
+  if(annullata||!cfg.token)return;
+  try{await ghPut('buste/'+id+'.pdf',await fileB64(f),'Busta '+ym);toast('Busta inviata per la lettura automatica')}catch(e){log('error','busta: '+e.message);toast('Busta non inviata: controlla la chiave in Altro → Impostazioni')}
 }
 // buste caricate prima: alla prima apertura si confronta il mese scelto con quello scritto nel PDF
 const slipRead={};
@@ -911,8 +1100,10 @@ async function checkSlip(p){
 }
 async function setSlipMonth(id,ym){
   const p=payslips.find(x=>x.id===id);if(!p||!/^20\d\d-(0[1-9]|1[0-2])$/.test(ym))return;
+  const prima={ym:p.ym,n:p.n,checked:p.checked};
   if(ym!==p.ym){p.n=freeN(payslips,ym,id);p.ym=ym}
-  p.checked=true;await saveSlips();toast(slipName(p));render();
+  p.checked=true;await saveSlips();render();
+  toast('Nome salvato: '+slipName(p),async()=>{Object.assign(p,prima);await saveSlips();render()});
 }
 function slipNameBox(p){
   const dr=slipData[p.id]&&slipData[p.id].drive,copiata=!!(dr&&dr.copiata);
@@ -938,13 +1129,14 @@ function renderSlip(hd,app){
   const p=payslips.find(x=>x.id===view.id);if(!p)return go('slips');
   const d=slipData[p.id];
   head(`go('slips')`,slipName(p),'Indietro');
-  app.innerHTML=`<div class="row" style="margin:10px 0"><button onclick="openSlip()">📄 Apri busta</button><button class="ko" onclick="delSlip()">Elimina</button></div>`+slipNameBox(p)+cashMonthLine(p.ym)+
+  app.innerHTML=`<div class="row" style="margin:10px 0"><button data-n="apri-pdf-busta" onclick="openSlip()">📄 Apri la busta</button></div>`+slipNameBox(p)+cashMonthLine(p.ym)+
   (!d?'<div class="banner">Busta non ancora letta. Di solito viene letta entro un\'ora (con il Lenovo acceso) e i dati compaiono qui.</div>':
    (d.highlights&&d.highlights.length?`<div class="grid2">${d.highlights.map(h=>`<div class="stat"><div class="v">${esc(h.value)}</div><div class="l">${esc(h.label)}</div></div>`).join('')}</div>`:'')+
    (d.problems&&d.problems.length?`<div class="banner">${d.problems.map(x=>'⚠ '+esc(x)).join('<br>')}</div>`:'')+
    slipCompare(p,d)+
    (d.sections||[]).map((sc,si)=>`<div class="sec"><h3>${esc(sc.title)}</h3>${(sc.items||[]).map((it,ii)=>`<div class="it"><span class="l">${esc(it.label)}${it.note?`<br><small>${esc(it.note)}</small>`:''}</span><b>${esc(it.value)}</b><span class="rp" title="Segnala errore" onclick="reportSlip('${p.id}',${si},${ii})">⚠</span></div>`).join('')}</div>`).join('')+
-   `<button style="width:100%" onclick="reportCtx('Busta ${p.id} (${p.ym}) / in generale')">⚠ Segnala un errore in questa busta</button>`);
+   `<button style="width:100%" onclick="reportCtx('Busta ${p.id} (${p.ym}) / in generale')">⚠ Segnala un errore in questa busta</button>`)+
+   `<button class="ko" style="width:100%;margin-top:32px" data-n="togli-busta" onclick="delSlip()">Togli la busta dall'app</button>`;
   checkSlip(p);
 }
 // confronto tra ore in busta e ore calcolate dall'app con gli orari segnati
@@ -991,7 +1183,8 @@ function cashBox(){
   const yms=[...new Set([...cash.map(x=>x.ym),...(cash.length?payslips.map(p=>p.ym):[])])].sort().reverse();
   return `<div class="sec"><h3>Contanti degli straordinari</h3>${yms.map(ym=>{const c=cashSum(ym),b=bustaNet(ym);const [y,m]=ym.split('-');
    return `<div class="it" style="cursor:pointer" onclick="go('cash',{ym:'${ym}'})"><span class="l"><b>${MESI[m-1][0].toUpperCase()+MESI[m-1].slice(1)} ${y}</b><br><small>${b!=null?'Busta '+eur(b):'Busta non letta'} + contanti ${eur(c)}</small></span><b>${eur((b||0)+c)}</b></div>`}).join('')}
-   <div class="it"><button class="pri" style="width:100%" onclick="go('editCash',{id:null})">+ Contanti</button></div></div>`;
+   ${yms.length?'':'<div class="it"><span class="l">Nessuna cifra ancora. Se ricevi contanti per gli straordinari, segnali qui.</span></div>'}
+   <div class="it"><button style="width:100%" data-n="segna-contanti" onclick="go('editCash',{id:null})">Segna contanti</button></div></div>`;
 }
 function renderCash(hd,app){
   const ym=view.ym,[y,m]=ym.split('-'),list=cashOf(ym).sort((a,b)=>(a.t||0)-(b.t||0)),c=cashSum(ym),b=bustaNet(ym);
@@ -999,7 +1192,7 @@ function renderCash(hd,app){
   app.innerHTML=`<div class="grid2"><div class="stat"><div class="v">${b!=null?eur(b):'—'}</div><div class="l">Busta (netto)</div></div><div class="stat ot"><div class="v">${eur(c)}</div><div class="l">Contanti</div></div></div>
   <div class="stat" style="margin-bottom:10px"><div class="v">${eur((b||0)+c)}</div><div class="l">Totale del mese${b==null?' (busta non ancora letta: solo contanti)':''}</div></div>
   <div class="sec"><h3>Cifre ricevute in contanti</h3>${list.map(x=>`<div class="it"><span class="l"><b>${eur(x.c)}</b>${x.note?'<br><small>'+esc(x.note)+'</small>':''}</span><button onclick="go('editCash',{id:'${x.id}'})">Modifica</button></div>`).join('')||'<div class="it"><span class="l"><small>Ancora nessuna cifra.</small></span></div>'}</div>
-  <button class="pri" style="width:100%" onclick="go('editCash',{id:null,ym:'${ym}'})">+ Aggiungi contanti</button>`;
+  <button class="pri" style="width:100%" data-n="segna-contanti" onclick="go('editCash',{id:null,ym:'${ym}'})">Aggiungi contanti</button>`;
 }
 function renderEditCash(hd,app){
   const x=view.id?cash.find(k=>k.id===view.id):null;if(view.id&&!x)return go('slips');
@@ -1015,19 +1208,26 @@ async function saveCashEntry(id){
   const ym=$('c_ym').value,c=parseEuro($('c_amt').value),note=$('c_note').value.trim();
   if(!/^20\d\d-(0[1-9]|1[0-2])$/.test(ym))return toast('Scegli il mese');
   if(c==null||c<=0)return toast('Scrivi una cifra maggiore di zero');
+  const prima=copia(cash);
   if(id){const x=cash.find(k=>k.id===id);if(!x)return go('slips');x.ym=ym;x.c=c;x.note=note}
   else cash.push({id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),ym,c,note,t:Date.now()});
-  await saveCash();toast('Salvato');go('cash',{ym});
+  await saveCash();go('cash',{ym});
+  toast('Contanti salvati',async()=>{cash=prima;await saveCash();render()});
 }
 async function delCash(id){
   const x=cash.find(k=>k.id===id);if(!x)return;
   if(!confirm('Cancellare questa cifra ('+eur(x.c)+')?'))return;
+  const prima=copia(cash);
   cash=cash.filter(k=>k.id!==id);await saveCash();go('cash',{ym:x.ym});
+  toast('Cifra cancellata',async()=>{cash=prima;await saveCash();render()});
 }
 async function openSlip(){const f=await dbGet('slip:'+view.id);if(!f)return toast('PDF non trovato su questo telefono');const u=URL.createObjectURL(f);window.open(u,'_blank')||(location.href=u)}
 async function delSlip(){
   if(!confirm('Eliminare questa busta dall\'app? La copia su Drive resta.'))return;
-  const id=view.id;payslips=payslips.filter(x=>x.id!==id);delete slipData[id];await dbDel('slip:'+id);await dbSet('slipData',slipData);await saveSlips();go('slips');
+  const id=view.id,p=payslips.find(x=>x.id===id),blob=await dbGet('slip:'+id),dati=slipData[id];
+  payslips=payslips.filter(x=>x.id!==id);delete slipData[id];await dbDel('slip:'+id);await dbSet('slipData',slipData);await saveSlips();go('slips');
+  // Annulla rimette la busta identica (stesso file, stessi dati letti)
+  toast('Busta tolta dall\'app',async()=>{if(blob)await dbSet('slip:'+id,blob);if(dati){slipData[id]=dati;await dbSet('slipData',slipData)}payslips.push(p);await saveSlips();render()});
 }
 
 // ---------- Segnalazioni di errore ----------
@@ -1040,59 +1240,98 @@ function renderReport(hd,app){
 }
 async function saveReport(){
   const note=$('r_note').value.trim();if(!note)return toast('Scrivi cosa non va');
-  reports.push({id:uid(),t:new Date().toISOString(),ctx:view.ctx,note,status:'aperta',reply:''});
-  await saveReports();toast('Segnalazione inviata');view=view.back;render();
+  const r={id:uid(),t:new Date().toISOString(),ctx:view.ctx,note,status:'aperta',reply:''};
+  reports.push(r);await saveReports();view=view.back;render();
+  toast('Segnalazione salvata, parte tra poco',async()=>{reports=reports.filter(x=>x.id!==r.id);await saveReports();render()});
 }
 
+// ---------- Altro: Come funziona · Novità · Impostazioni · funzioni rare ----------
 function renderMenu(hd,app){
   head();
-  const dl=daysLeft(),stt=cfg.status,nIn=inbox.length+sharedPending.length,nOpen=reports.filter(r=>r.status==='aperta').length;
-  const sync=cfg.personal?det('sync','Collegamento automatico',`<p class="note">Invia i PDF e i dati al deposito privato, da cui il controllo automatico ricava le procedure.</p>
+  const nIn=inbox.length+sharedPending.length,nOpen=reports.filter(r=>r.status==='aperta').length;
+  const r=(go_,lab,dx,n)=>`<button class="riga" data-n="${n}" onclick="${go_}"><span style="color:var(--tx);font-size:16px;flex:1">${lab}</span><span>${dx||'›'}</span></button>`;
+  app.innerHTML=r('tutorial(0)','Come funziona','','altro-come')
+   +r(`go('novita')`,'Novità'+(novDaVedere()?'<i class="nuovo" aria-label="da vedere"></i>':''),'','altro-novita')
+   +r(`go('impostazioni')`,'Impostazioni','chiave, colleghi ›','altro-impostazioni')
+   +r(`go('inbox')`,'Ricevuti dai colleghi',nIn?`<i class="badge">${nIn}</i>`:'','altro-ricevuti')
+   +(cfg.personal?r(`go('segnalazioni')`,'Segnalazioni',nOpen?nOpen+' in attesa ›':'','altro-segnalazioni'):'')
+   +r(`go('backup')`,'Copia di sicurezza','','altro-copia')
+   +r(`go('guidaDett')`,'Guida passo per passo','','altro-guida')
+   +`<p class="versione">MotorHub versione ${APPV} · si aggiorna da sola a ogni avvio</p>`;
+}
+function renderNovita(hd,app){
+  if(novDaVedere()){cfg.seenVer=APPV;saveCfg()}
+  head(`go('menu')`,'Novità');
+  app.innerHTML=`<p class="sub2">Cosa cambia nella versione ${APPV}.</p><div class="card"><ul style="margin:0;padding-left:20px">${NOVITA.map(t=>`<li style="margin:0 0 10px">${esc(t)}</li>`).join('')}</ul></div>`;
+}
+function renderImpostazioni(hd,app){
+  head(`go('menu')`,'Impostazioni');
+  const dl=daysLeft(),stt=cfg.status;
+  const chiave=`<p class="note">Con la chiave l'app manda PDF e dati all'archivio privato: lì vengono lette buste e manuali.</p>
   <label>Chiave di accesso</label><input id="c_tok" type="password" autocomplete="off" placeholder="${cfg.token?'Chiave salvata (scrivi per sostituirla)':'Incolla qui la chiave'}">
   <label>Scadenza della chiave</label><input id="c_exp" type="date" value="${esc(cfg.expiry)}">
-  <button style="width:100%" onclick="saveSync()">Salva collegamento</button>
-  ${cfg.token&&dl!==null?`<div class="banner ${dl>30?'ok':''}">${dl<0?'Chiave scaduta.':'Chiave valida ancora per '+dl+' giorni.'}</div>`:''}
+  <button style="width:100%" data-n="salva-chiave" onclick="saveSync()">Salva la chiave</button>
+  ${cfg.token&&dl!==null?`<div class="banner ${dl>30?'ok':''}">${dl<0?'Chiave scaduta: creane una nuova e incollala qui.':'Chiave valida ancora per '+dl+' giorni.'}${dl<=30?' Ricorda anche la chiave di Koalendario: scade lo stesso giorno.':''}</div>`:''}
   ${cfg.lastSync?`<p class="note">Ultimo invio dati: ${new Date(cfg.lastSync).toLocaleString('it-IT')}</p>`:''}
-  ${stt?`<div class="banner ${stt.problems&&stt.problems.length?'':'ok'}"><b>Ultimo controllo automatico${stt.lastRun?' ('+new Date(stt.lastRun).toLocaleDateString('it-IT')+')':''}</b><br>${esc(stt.summary||'')}${(stt.problems||[]).map(x=>'<br>⚠ '+esc(x)).join('')}</div>`:''}`):'';
-  const rep=cfg.personal?det('rep','Segnalazioni'+(nOpen?' ('+nOpen+')':''),`${[...reports].sort((a,b)=>b.t.localeCompare(a.t)).slice(0,8).map(r=>`<div class="banner ${r.status==='risolta'?'ok':''}"><b>${r.status==='risolta'?'Risolta':r.status==='aperta'?'In attesa':esc(r.status)}</b> · ${esc(r.note)}${r.reply?'<br>'+esc(r.reply):''}</div>`).join('')||'<p class="note">Nessuna segnalazione.</p>'}
-  <button style="width:100%" onclick="reportCtx('Generale (app)')">⚠ Segnala un problema dell'app</button>`):'';
-  const col=cfg.personal?det('col','Colleghi e notifiche',`<p class="note">Chiave dell'archivio condiviso: per ricevere i manuali dei colleghi e mandare loro le procedure.</p>
-  <input id="s_tok" type="password" autocomplete="off" placeholder="${cfg.sharedToken?'Chiave salvata (scrivi per sostituirla)':'Incolla qui la chiave condivisa'}">
-  <div class="btns"><button onclick="saveShared()">Salva chiave condivisa</button>${cfg.sharedToken?`<button onclick="shareLink()">🔗 Manda il link ai colleghi</button>`:''}</div>
+  ${cfg.token?`<button style="width:100%" data-n="aggiorna-dati" onclick="syncNow()">Aggiorna i dati adesso</button>`:''}
+  ${stt?`<div class="banner ${stt.problems&&stt.problems.length?'':'ok'}"><b>Ultimo controllo automatico${stt.lastRun?' ('+new Date(stt.lastRun).toLocaleDateString('it-IT')+')':''}</b><br>${esc(stt.summary||'')}${(stt.problems||[]).map(x=>'<br>⚠ '+esc(x)).join('')}</div>`:''}`;
+  const col=`<p class="note">Codice dell'archivio condiviso: per ricevere i manuali dei colleghi e mandare loro le procedure.</p>
+  ${cfg.personal?`<input id="s_tok" type="password" autocomplete="off" aria-label="Codice dei colleghi" placeholder="${cfg.sharedToken?'Codice salvato (scrivi per sostituirlo)':'Incolla qui il codice condiviso'}">
+  <div class="btns"><button data-n="salva-codice" onclick="saveShared()">Salva il codice</button>${cfg.sharedToken?`<button data-n="manda-link" onclick="shareLink()">🔗 Manda il link ai colleghi</button>`:''}</div>
   <p class="note">Notifica quando un collega manda un manuale da approvare (controllo ogni ora).</p>
-  <button style="width:100%" onclick="enableNotif()">${cfg.pushOn?'🔔 Notifiche attive (tocca per ricollegare)':'🔔 Attiva notifiche'}</button>`):'';
-  app.innerHTML=`<div class="btns" style="margin-top:0">
-    <button onclick="go('inbox')">📥 Ricevuti${nIn?' ('+nIn+')':''}</button>
-    ${cfg.personal&&cfg.token?`<button onclick="syncNow()">Sincronizza ora</button>`:''}
-    <button onclick="go('tutorial',{i:0})">❓ Come si usa</button>
-    <button onclick="showNov()">Novità</button>
-  </div>
-  <div style="height:14px"></div>
-  ${sync}${rep}${col}
-  ${det('bak','Copia di sicurezza',`<p class="note">Salva motori, procedure, orari, note e contanti in un file. PDF e buste non sono inclusi.</p>
-  <div class="btns"><button onclick="exportData()">Esporta dati</button><button onclick="$('imp').click()">Importa dati</button></div>
-  <input type="file" id="imp" accept="application/json" hidden>`)}
-  <p class="note" style="margin-top:24px">MotorHub v${APPV} · si aggiorna da solo a ogni avvio</p>`;
+  <button style="width:100%" data-n="notifiche" onclick="enableNotif()">${cfg.pushOn?'🔔 Notifiche attive (tocca per ricollegare)':'🔔 Attiva le notifiche'}</button>`
+  :`<div class="banner ${cfg.sharedToken?'ok':''}">${cfg.sharedToken?'App collegata ai colleghi.':'App non ancora collegata ai colleghi.'}</div>
+  <button style="width:100%" data-n="incolla-codice" onclick="pasteCode()">${cfg.sharedToken?'Incolla un codice nuovo':'Incolla il codice'}</button>`}`;
+  app.innerHTML=(cfg.personal?det('sync','Chiave di collegamento',chiave):'')
+   +det('col','Colleghi'+(cfg.personal?' e notifiche':''),col)
+   +(cfg.personal?'':det('sync','Chiave personale (solo per il proprietario)',chiave));
+  if(!cfg.personal&&!openDet.has('col'))app.querySelector('details').open=true;
+}
+function renderSegnalazioni(hd,app){
+  head(`go('menu')`,'Segnalazioni');
+  const l=[...reports].sort((a,b)=>b.t.localeCompare(a.t));
+  app.innerHTML=l.length?l.slice(0,20).map(r=>`<div class="banner ${r.status==='risolta'?'ok':''}"><b>${r.status==='risolta'?'Risolta':r.status==='aperta'?'In attesa':esc(r.status)}</b> · ${esc(r.note)}${r.reply?'<br>'+esc(r.reply):''}</div>`).join('')
+   +`<button style="width:100%;margin-top:12px" data-n="segnala-app" onclick="reportCtx('Generale (app)')">⚠ Segnala un problema dell'app</button>`
+   :`<div class="vuoto"><div class="ico">⚠</div><p>Nessuna segnalazione. Se vedi un dato sbagliato in una busta o in una procedura, tocca ⚠ accanto e scrivi cosa non va.</p><button class="pri largo" data-n="segnala-app" onclick="reportCtx('Generale (app)')">Segnala un problema</button></div>`;
+}
+function renderGuidaDett(hd,app){
+  head(`go('menu')`,'Guida passo per passo');
+  app.innerHTML=`<ol class="passi">${TUT.slice(1,-1).map(t=>`<li><b>${esc(t[1].replace(/^\d\.\s*/,''))}</b><br><span class="mu">${esc(t[2])}</span></li>`).join('')}</ol>`;
+}
+function renderBackup(hd,app){
+  head(`go('menu')`,'Copia di sicurezza');
+  app.innerHTML=`<p class="sub2">Salva motori, procedure, orari, note e contanti in un file. I PDF e le buste non sono inclusi.</p>
+  <button class="pri largo" data-n="salva-copia" onclick="exportData()">Salva una copia</button>
+  <button style="width:100%;margin-top:24px" data-n="ripristina" onclick="$('imp').click()">Ripristina da una copia</button>
+  <input type="file" id="imp" accept="application/json" hidden>`;
   $('imp').onchange=async e=>{
     const f=e.target.files[0];if(!f)return;
     try{const d=JSON.parse(await f.text());if(!Array.isArray(d.motors))throw 0;
       if(!confirm('Sostituire i dati attuali con quelli del file?'))return;
-      motors=d.motors;if(d.hours&&d.hours.days)hoursData=d.hours;if(Array.isArray(d.notes)){notes=d.notes;await dbSet('notes',notes)}if(Array.isArray(d.cash)){cash=d.cash;await dbSet('cash',cash)}await dbSet('hours',hoursData);await save();toast('Dati importati');go('list')}catch{toast('File non valido')}
+      motors=d.motors;if(d.hours&&d.hours.days)hoursData=d.hours;if(Array.isArray(d.notes)){notes=d.notes;await dbSet('notes',notes)}if(Array.isArray(d.cash)){cash=d.cash;await dbSet('cash',cash)}await dbSet('hours',hoursData);await save();toast('Dati ripristinati dalla copia');go('home')}catch{toast('File non valido: scegli il file «motorhub-dati»')}
   };
 }
 async function saveSync(){
-  const t=$('c_tok').value.trim();if(t){cfg.token=t;cfg.sent={}}
-  cfg.expiry=$('c_exp').value;await saveCfg();toast('Collegamento salvato');
-  if(cfg.token){const ok=await pushState(true);toast(ok?'Collegamento funzionante':'Chiave non valida o senza permessi');}
+  const t=$('c_tok').value.trim(),primaT=cfg.token,primaP=cfg.personal;if(t){cfg.token=t;cfg.sent={}}
+  cfg.expiry=$('c_exp').value;await saveCfg();toast('Chiave salvata');
+  if(cfg.token){
+    const ok=await pushState(true);
+    // su un telefono nuovo del proprietario: con la chiave giusta compaiono Buste e Orari
+    if(ok&&!cfg.personal){cfg.personal=true;await saveCfg()}
+    if(!ok&&t&&!primaP){cfg.token=primaT;cfg.personal=primaP;await saveCfg()}
+    toast(ok?'Collegamento funzionante':'Chiave non valida o senza permessi: controllala e riprova');
+    if(ok)initUso();
+  }
   render();
 }
 async function syncNow(){
-  toast('Sincronizzo…');const a=await pushState(true),b=await pullUpdates();await pullShared();
-  toast(a&&b?'Sincronizzato':'Problema di collegamento');render();
+  toast('Aggiorno i dati…');const a=await pushState(true),b=await pullUpdates();await pullShared();
+  toast(a&&b?'Dati aggiornati':'Collegamento non riuscito: controlla la rete e la chiave');render();
 }
 function exportData(){
   const b=new Blob([JSON.stringify({app:'motorhub',date:new Date().toISOString(),motors,hours:hoursData,notes,cash},null,1)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='motorhub-dati.json';a.click();
+  toast('Copia salvata nei Download: motorhub-dati.json');
 }
 
 // ---------- Avvio e aggiornamento automatico ----------
@@ -1231,15 +1470,17 @@ async function shareMotor(id){
   }catch(e){if(e&&e.name!=='AbortError'){log('error','invio: '+e.message);toast('Invio non riuscito')}}
 }
 function renderInbox(hd,app){
-  head(`go('list')`,`Ricevuti`,'Indietro');
-  app.innerHTML=`<p class="note">Qui trovi i motori mandati dai colleghi. Non viene salvato niente finché non lo decidi tu.</p>
-  <button class="pri" style="width:100%" onclick="$('rcv').click()">📥 Apri file ricevuto</button>
+  head(cfg.personal?`go('menu')`:`go('home')`,`Ricevuti`,'Indietro');
+  const vuoto=!inbox.length&&!sharedPending.length;
+  app.innerHTML=(vuoto?`<div class="vuoto"><div class="ico">📥</div><p>Nessun motore ricevuto. Quando un collega ti manda un file su WhatsApp, aprilo da qui: decidi tu se salvarlo.</p><button class="pri largo" data-n="apri-ricevuto" onclick="$('rcv').click()">Apri file ricevuto</button></div>`
+  :`<p class="sub2">Motori mandati dai colleghi. Non si salva niente finché non lo decidi tu.</p>
+  <button class="pri largo" data-n="apri-ricevuto" onclick="$('rcv').click()">Apri file ricevuto</button>`)+`
   <input type="file" id="rcv" hidden multiple>
   ${sharedPending.length?`<h2>Dai colleghi</h2>${sharedPending.map(x=>`<div class="item" style="margin-top:8px"><div class="m">${esc(x.brand)} ${esc(x.model)}</div><div class="b">${x.pages||'?'} pagine${x.from?' · da '+esc(x.from):''}</div><div class="row" style="margin-top:10px"><button class="ok" onclick="decideShared('${x.id}',true)">Fai leggere</button><button class="ko" onclick="decideShared('${x.id}',false)">Scarta</button></div></div>`).join('')}<h2>File ricevuti</h2>`:''}
   ${inbox.map(x=>`<div class="item" style="margin-top:12px"><div class="m">${esc(x.motor.brand)} ${esc(x.motor.model)}</div>
     <div class="b">${x.motor.procs.length} procedure · ${x.hasPdf?'con PDF':'senza PDF'}</div>
     ${x.hasPdf?`<button class="s" style="margin-top:8px" onclick="openInboxPdf('${x.id}')">📄 Guarda il PDF</button>`:''}
-    <div class="row" style="margin-top:10px"><button class="ok" onclick="acceptInbox('${x.id}')">Salva</button><button class="ko" onclick="dropInbox('${x.id}')">Scarta</button></div></div>`).join('')||'<div class="empty" style="margin:20px 0">Nessun motore ricevuto.</div>'}`;
+    <div class="row" style="margin-top:10px"><button class="ok" onclick="acceptInbox('${x.id}')">Salva</button><button class="ko" onclick="dropInbox('${x.id}')">Scarta</button></div></div>`).join('')}`;
   $('rcv').onchange=async e=>{
     let n=0;
     for(const f of e.target.files){
@@ -1277,24 +1518,46 @@ async function acceptInbox(id){
 }
 const TUT=[
  ['🔧','Benvenuto in MotorHub','Qui tieni le procedure per impostare i motori tubolari (Nice, Somfy…) e le trovi in pochi secondi, anche in cantiere.'],
- ['➕','1. Aggiungi un motore','Nella scheda Motori tocca "+ Motore" in basso. Scrivi marca e modello (per esempio Nice, E MAT MT 4012) e salva.'],
- ['📎','2. Allega il manuale','Apri il motore e tocca "Allega PDF": il manuale resta sempre con te e lo apri con "Apri PDF". Viene anche mandato a chi gestisce l\'app: dopo la sua approvazione le procedure compaiono da sole sul tuo telefono.'],
- ['📋','3. Scrivi le procedure','Nel motore tocca "+ Procedura": un titolo e un passo per riga. Per ritrovarle in fretta usa la ricerca in alto.'],
- ['★','4. Preferiti','Tocca la stellina a destra di una procedura: finisce in cima al motore, sempre pronta.'],
- ['📝','5. Note','Nella scheda Note scrivi appunti di lavoro: un titolo e il testo. Ogni nota ha il suo riquadro.'],
- ['📤','6. Condividi con i colleghi','Nel motore tocca "Invia" e scegli WhatsApp: parte un file con motore, procedure e PDF. Chi lo riceve lo apre da Menu → Ricevuti e decide se salvarlo.'],
- ['✅','Fatto!','Puoi rivedere questa guida quando vuoi da Menu → Come si usa. Buon lavoro!']
+ ['➕','1. Aggiungi un motore','In Manuali tocca «Aggiungi motore». Scrivi marca e modello (per esempio Nice, E MAT MT 4012) e salva.'],
+ ['📎','2. Allega il manuale','Apri il motore e tocca «Allega il manuale». Lo riapri con «Apri il manuale». Dopo l\'approvazione le procedure compaiono da sole.'],
+ ['📋','3. Scrivi le procedure','Nel motore tocca «Aggiungi procedura»: un titolo e un passo per riga. Per ritrovarle usa la ricerca.'],
+ ['▶','4. Guida passo passo','Tocca ▶ accanto a una procedura: un passo per schermata, con i tasti grandi.'],
+ ['★','5. Preferiti','Tocca la stellina di una procedura: finisce in cima al motore.'],
+ ['📝','6. Note','In Note scrivi appunti di lavoro: un titolo e il testo.'],
+ ['📤','7. Manda ai colleghi','Nel motore tocca «Manda ai colleghi» e scegli WhatsApp. Chi lo riceve lo apre da Ricevuti e decide se salvarlo.'],
+ ['✅','Fatto!','']
 ];
-function renderTutorial(hd,app){
-  const i=Math.max(0,Math.min(view.i||0,TUT.length-1)),t=TUT[i],last=i===TUT.length-1;
-  hd.innerHTML=`<header class="top"><span class="logo">MotorHub</span><button class="s" style="margin-left:auto" onclick="endTut()">Salta</button></header>`;
-  app.innerHTML=`<div class="item" style="text-align:center;padding:30px 18px;margin-top:20px"><div style="font-size:56px">${t[0]}</div><div class="m" style="font-size:20px;margin:14px 0 8px">${esc(t[1])}</div><div style="font-size:17px;line-height:1.4">${esc(t[2])}</div></div>
-  <div style="text-align:center;margin:16px 0;color:var(--mu)">${TUT.map((_,k)=>k===i?'●':'○').join(' ')}</div>
-  <div class="row">${i>0?`<button onclick="go('tutorial',{i:${i-1}})">‹ Indietro</button>`:''}<button class="pri" onclick="${last?'endTut()':`go('tutorial',{i:${i+1}})`}">${last?'Inizia':'Avanti ›'}</button></div>`;
+// Mini-tutorial di 3 schede (modello comune): primo avvio, una volta sola; «Come funziona» in Altro lo riapre
+const SCHEDE=()=>cfg.personal?[
+ ['🔧','A cosa serve','Buste paga, orari di lavoro e manuali dei motori: tutto in un posto.'],
+ ['👆','La cosa che fai di più','Il bottone arancione «Segna orario» in Home segna l\'entrata o l\'uscita di oggi.'],
+ ['⋯','Dove trovi il resto','Buste e Manuali sono nella barra in basso. Il resto è sotto «Altro», anche «Come funziona».']]:[
+ ['🔧','A cosa serve','Le procedure dei motori per tende e tapparelle, sempre con te, anche in cantiere.'],
+ ['👆','La cosa che fai di più','Il bottone arancione «Cerca una procedura» in Home trova subito il motore e i suoi passi.'],
+ ['⋯','Dove trovi il resto','Manuali e Note sono nella barra in basso. Il resto è sotto «Altro», anche «Come funziona».']];
+let ti=0;
+function tutorial(i){
+  ti=i;const S=SCHEDE(),s=S[i];$('tutorial').hidden=false;$('t-ico').textContent=s[0];$('t-tit').textContent=s[1];$('t-txt').textContent=s[2];
+  $('t-punti').innerHTML=S.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('');
+  $('t-avanti').textContent=i===2?'Ho capito':'Avanti';$('t-salta').hidden=i===2;
+  if(i===0){uso('schermata','tutorial');uso('inizia','tutorial')}
 }
-async function endTut(){cfg.tutDone=true;await saveCfg();go('list')}
+async function chiudiTutorial(finito){
+  $('tutorial').hidden=true;uso(finito?'ok':'abbandono','tutorial');
+  cfg.tut3=true;cfg.tutDone=true;await saveCfg();lastScreen='';render();
+}
+document.getElementById('t-avanti').addEventListener('click',()=>{if(ti<2)tutorial(ti+1);else chiudiTutorial(true)});
+document.getElementById('t-salta').addEventListener('click',()=>chiudiTutorial(false));
+addEventListener('keydown',e=>{if(!$('tutorial').hidden&&e.key==='Escape')chiudiTutorial(false)});
+// Misura d'uso: ogni tocco su un tasto con nome fisso (data-n) conta come «tasto»
+document.addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b)uso('tasto',b.dataset.n)},true);
+function initUso(){
+  if(!window.Uso||!cfg.personal||!cfg.token||initUso.fatto)return;initUso.fatto=true;
+  // i totali dei giorni passati vanno nell'archivio privato (uso/motorhub-AAAA-MM-GG.json), con la stessa chiave dei dati
+  Uso.init({app:'motorhub',versione:APPV,invia:(p,j)=>ghPut(p,toB64(JSON.stringify(j)),'Uso app')});
+}
 
-(async()=>{
+(async()=>{try{
   motors=(await dbGet('motors'))||[];
   cfg={...cfg,...((await dbGet('cfg'))||{})};
   usage=(await dbGet('usage'))||[];
@@ -1307,11 +1570,14 @@ async function endTut(){cfg.tutDone=true;await saveCfg();go('list')}
   if(hm){cfg.sharedToken=decodeURIComponent(hm[1]);history.replaceState(null,'',location.pathname+location.search);await saveCfg();toast('App collegata ai colleghi')}
   const firstRun=cfg.personal===undefined&&!motors.length;
   if(cfg.personal===undefined){cfg.personal=!!(cfg.token||Object.keys(hoursData.days||{}).length||payslips.length);await saveCfg()}
-  if(!cfg.personal&&!cfg.tutDone)view={name:'tutorial',i:0};
+  // al primo avvio non c'è niente di nuovo da raccontare: la Novità resta solo per chi aggiorna
+  if(firstRun){cfg.seenVer=APPV;await saveCfg()}
   if(location.hash==='#inbox'){view={name:'inbox'};history.replaceState(null,'',location.pathname+location.search)}
   log('apertura');
+  initUso();
   render();
-  if(cfg.seenVer!==APPV){cfg.seenVer=APPV;saveCfg();if(!firstRun)showNov()}
+  // mini-tutorial di 3 schede una volta sola (anche per chi aggiorna: la struttura è nuova)
+  if(!cfg.tut3)tutorial(0);
   loadGuide();
   if(cfg.token){pullUpdates().then(()=>schedulePush())}
   if(cfg.sharedToken)pullShared();
@@ -1320,7 +1586,12 @@ async function endTut(){cfg.tutDone=true;await saveCfg();go('list')}
     navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)location.reload();had=true});
     navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});
   }
-})();
+}catch(e){
+  // mai uno schermo vuoto: dico cosa è successo e do un tasto
+  log('error','avvio: '+(e&&e.message));
+  $('hd').innerHTML='<header class="testa"><h1>MotorHub</h1></header>';
+  $('app').innerHTML='<div class="vuoto"><div class="ico">⚠</div><p>Non riesco ad aprire i dati salvati sul telefono. Chiudi l\'app e riaprila; se succede ancora, tocca Riprova.</p><button class="pri largo" onclick="location.reload()">Riprova</button></div>';
+}})();
 </script>
 </body>
 </html>

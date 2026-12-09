@@ -1,6 +1,6 @@
 // MotorHub service worker: rete prima (così l'app si aggiorna da sola a ogni avvio), cache come scorta offline
 const CACHE = 'motorhub-cache';
-const FILES = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'guide.json'];
+const FILES = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'guide.json', 'uso.js'];
 
 self.addEventListener('install', e => {
   self.skipWaiting();
