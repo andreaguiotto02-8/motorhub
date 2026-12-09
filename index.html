@@ -317,7 +317,7 @@ h2{font-size:1.05em;font-weight:700;margin:16px 0 8px}
 <div id="toast"></div>
 <nav class="barra" id="bar"></nav>
 <div class="velo" id="nov" hidden><div class="card"><h2>Novità <span class="mu" id="nov-v"></span></h2>
-<ul><li>Nice radio con soccorso (E PLUS MH 5012): ora ci sono le procedure, con la pagina del manuale.</li><li>Dove c'è scritto «da verificare sul manuale», apri il PDF.</li></ul>
+<ul><li>Buste: ora puoi segnare i contanti ricevuti per gli straordinari. Scegli il mese, scrivi la cifra (e se vuoi una nota). Più cifre nello stesso mese si sommano.</li><li>Ogni mese mostra: busta + contanti = totale. Puoi modificare o cancellare ogni cifra.</li><li>I contanti restano solo in MotorHub, non sono collegati a Soldi.</li></ul>
 <button class="pri grande" onclick="closeNov()">Ok, ho capito</button></div></div>
 
 <script>
@@ -333,7 +333,7 @@ let view={name:'list'};   // list | motor | editMotor | editProc | menu
 let q='',brandF='';
 let cfg={token:'',expiry:'',status:null,lastSync:''};  // chiave, scadenza chiave, esito controllo automatico
 let usage=[];                                         // registro d'uso (ultimi 300 eventi)
-const REPO='andreaguiotto02-8/motorhub-data',REPO_S='andreaguiotto02-8/motorhub-condiviso',APPV='3.13',VAPID_PUB='BExWJxTdM5CP78JI06UP1iG3-F9NKVdNJZrRjlzuPNuyNQNDguUwbmalw8X-jER159cPCO_lUhOsSpbmHFL5i90';
+const REPO='andreaguiotto02-8/motorhub-data',REPO_S='andreaguiotto02-8/motorhub-condiviso',APPV='3.14',VAPID_PUB='BExWJxTdM5CP78JI06UP1iG3-F9NKVdNJZrRjlzuPNuyNQNDguUwbmalw8X-jER159cPCO_lUhOsSpbmHFL5i90';
 
 const save=async()=>{await dbSet('motors',motors);schedulePush()};
 const saveCfg=()=>dbSet('cfg',cfg);
@@ -341,13 +341,15 @@ const saveCfg=()=>dbSet('cfg',cfg);
 // ---------- Orari di lavoro ----------
 let hoursData={weeklyHours:40,dailyHours:8,localHolidays:['11-11'],days:{}};   // days: {'2026-11-11':{in:'07:30',out:'16:30',lunch:60}}
 let notes=[];   // appunti di lavoro: {id,title,text,t}
+let cash=[];   // contanti degli straordinari: {id,ym,c (centesimi),note,t}
 let payslips=[],slipData={},reports=[];   // buste: {id,ym,name}; dati letti dalla pianificata; segnalazioni di errore
 const saveNotes=async()=>{await dbSet('notes',notes);schedulePush()};
 const saveSlips=async()=>{await dbSet('payslips',payslips);schedulePush()};
+const saveCash=async()=>{await dbSet('cash',cash);schedulePush()};
 const saveReports=async()=>{await dbSet('reports',reports);schedulePush()};
 const saveHours=async()=>{await dbSet('hours',hoursData);schedulePush()};
 // ---------- Barra (PC: voci in alto; telefono: icone in basso) ----------
-const TABOF={list:'list',motor:'list',editMotor:'list',editProc:'list',hours:'hours',slips:'slips',slip:'slips',addSlip:'slips',notes:'notes',editNote:'notes',menu:'menu',inbox:'menu',report:'menu'};
+const TABOF={list:'list',motor:'list',editMotor:'list',editProc:'list',hours:'hours',slips:'slips',slip:'slips',addSlip:'slips',cash:'slips',editCash:'slips',notes:'notes',editNote:'notes',menu:'menu',inbox:'menu',report:'menu'};
 const ICON={
  list:'<svg viewBox="0 0 24 24"><rect x="3" y="8" width="13" height="8" rx="2"/><path d="M16 10h3v4h-3M6 8V6h5v2"/></svg>',
  hours:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
@@ -434,6 +436,7 @@ async function doPush(force){
       ['hours.json',{...v,...hoursData,days:Object.fromEntries(Object.entries(hoursData.days).filter(([k,d])=>d.in&&d.out)),dailyHours:(+hoursData.weeklyHours||40)/5},'Orari',true],
       ['notes.json',{...v,notes},'Appunti'],
       ['payslips.json',{...v,payslips},'Elenco buste'],
+      ['cash.json',{...v,cash},'Contanti straordinari'],
       ['reports.json',{...v,reports},'Segnalazioni']];
     const sent=cfg.sent||(cfg.sent={});let n=0;
     for(const [name,data,msg,dated] of files){
@@ -526,6 +529,8 @@ function render(){
   if(view.name==='editNote') return renderEditNote(hd,app);
   if(view.name==='slip') return renderSlip(hd,app);
   if(view.name==='addSlip') return renderAddSlip(hd,app);
+  if(view.name==='cash') return renderCash(hd,app);
+  if(view.name==='editCash') return renderEditCash(hd,app);
   if(view.name==='report') return renderReport(hd,app);
   if(view.name==='guide') return renderGuide(hd,app);
 }
@@ -856,7 +861,7 @@ async function readSlipMonth(f){
 function renderSlips(hd,app){
   head();
   const l=[...payslips].sort((a,b)=>b.ym.localeCompare(a.ym)||(a.n||1)-(b.n||1));
-  app.innerHTML=(l.map(p=>{const d=slipData[p.id];return `<div class="item" onclick="go('slip',{id:'${p.id}'})"><div class="m">${slipName(p)}</div>
+  app.innerHTML=cashBox()+(l.map(p=>{const d=slipData[p.id];return `<div class="item" onclick="go('slip',{id:'${p.id}'})"><div class="m">${slipName(p)}</div>
    ${d?(d.highlights||[]).map(h=>`<span class="pill">${esc(h.label)}: <b>${esc(h.value)}</b></span>`).join(''):'<span class="pill">in attesa di lettura</span>'}</div>`}).join('')||'<div class="empty">Nessuna busta paga.<br>Premi “+ Busta” per caricarla.</div>')+`<button class="pri fab" onclick="go('addSlip')">+ Busta</button>`;
 }
 function renderAddSlip(hd,app){
@@ -933,7 +938,7 @@ function renderSlip(hd,app){
   const p=payslips.find(x=>x.id===view.id);if(!p)return go('slips');
   const d=slipData[p.id];
   head(`go('slips')`,slipName(p),'Indietro');
-  app.innerHTML=`<div class="row" style="margin:10px 0"><button onclick="openSlip()">📄 Apri busta</button><button class="ko" onclick="delSlip()">Elimina</button></div>`+slipNameBox(p)+
+  app.innerHTML=`<div class="row" style="margin:10px 0"><button onclick="openSlip()">📄 Apri busta</button><button class="ko" onclick="delSlip()">Elimina</button></div>`+slipNameBox(p)+cashMonthLine(p.ym)+
   (!d?'<div class="banner">Busta non ancora letta. Di solito viene letta entro un\'ora (con il Lenovo acceso) e i dati compaiono qui.</div>':
    (d.highlights&&d.highlights.length?`<div class="grid2">${d.highlights.map(h=>`<div class="stat"><div class="v">${esc(h.value)}</div><div class="l">${esc(h.label)}</div></div>`).join('')}</div>`:'')+
    (d.problems&&d.problems.length?`<div class="banner">${d.problems.map(x=>'⚠ '+esc(x)).join('<br>')}</div>`:'')+
@@ -960,6 +965,64 @@ function slipCompare(p,d){
   const busta=any?(c.ordinarie||0)+(c.straordinarie||0)+(c.festive||0):null;
   return `<div class="sec"><h3>Confronto con i tuoi orari</h3>${row('Ore lavorate (totali)',appTot,busta)}${row('Straordinari (feriali e sabato)',appOt,c.straordinarie==null?null:c.straordinarie)}${(appFest>0||c.festive>0)?row('Ore lavorate in festivi/domeniche',appFest,c.festive==null?null:c.festive):''}
   <div class="it"><span class="l"><small>${c.altre_pagate>0?'In busta ci sono anche '+fmt(hm(c.altre_pagate))+' di ore pagate non lavorate (ferie, permessi, festività): non confrontate. ':''}Giorni feriali senza orario segnato nell'app: ${miss}.${c.note?' '+esc(c.note):''}</small></span><span class="rp" title="Segnala errore" onclick="reportCtx('Busta ${p.id} (${p.ym}) / Confronto ore')">⚠</span></div></div>`;
+}
+
+// ---------- Contanti degli straordinari (solo MotorHub, nessun legame con Soldi) ----------
+const eur=c=>(c<0?'-':'')+(Math.abs(c)/100).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+function parseEuro(t){   // «1.234,56 €» o «50,5» o «50.50» -> centesimi, null se non è un numero
+  let x=String(t??'').replace(/[^\d,.\-]/g,'');if(!/\d/.test(x))return null;
+  if(x.includes(','))x=x.replace(/\./g,'').replace(',','.');
+  else if(/^-?\d+\.\d{1,2}$/.test(x)){}
+  else x=x.replace(/\./g,'');
+  const n=Number(x);return isFinite(n)?Math.round(n*100):null;
+}
+const cashOf=ym=>cash.filter(x=>x.ym===ym);
+const cashSum=ym=>cashOf(ym).reduce((a,x)=>a+x.c,0);
+function bustaNet(ym){   // netto letto dalla busta (valore mai modificato, solo sommato per il totale)
+  let tot=0,n=0;
+  for(const p of payslips.filter(x=>x.ym===ym)){const h=((slipData[p.id]||{}).highlights||[]).find(h=>/netto/i.test(h.label));const c=h?parseEuro(h.value):null;if(c!=null){tot+=c;n++}}
+  return n?tot:null;
+}
+function cashMonthLine(ym){
+  const c=cashSum(ym),b=bustaNet(ym);
+  return `<div class="item" onclick="go('cash',{ym:'${ym}'})"><div class="m">💶 Contanti straordinari: ${c?eur(c):'nessuno'}</div>${b!=null?`<span class="pill">Busta ${eur(b)} + contanti ${eur(c)} = <b>${eur(b+c)}</b></span>`:'<span class="pill">Tocca per aggiungere o vedere</span>'}</div>`;
+}
+function cashBox(){
+  const yms=[...new Set([...cash.map(x=>x.ym),...(cash.length?payslips.map(p=>p.ym):[])])].sort().reverse();
+  return `<div class="sec"><h3>Contanti degli straordinari</h3>${yms.map(ym=>{const c=cashSum(ym),b=bustaNet(ym);const [y,m]=ym.split('-');
+   return `<div class="it" style="cursor:pointer" onclick="go('cash',{ym:'${ym}'})"><span class="l"><b>${MESI[m-1][0].toUpperCase()+MESI[m-1].slice(1)} ${y}</b><br><small>${b!=null?'Busta '+eur(b):'Busta non letta'} + contanti ${eur(c)}</small></span><b>${eur((b||0)+c)}</b></div>`}).join('')}
+   <div class="it"><button class="pri" style="width:100%" onclick="go('editCash',{id:null})">+ Contanti</button></div></div>`;
+}
+function renderCash(hd,app){
+  const ym=view.ym,[y,m]=ym.split('-'),list=cashOf(ym).sort((a,b)=>(a.t||0)-(b.t||0)),c=cashSum(ym),b=bustaNet(ym);
+  head(`go('slips')`,MESI[m-1][0].toUpperCase()+MESI[m-1].slice(1)+' '+y,'Buste');
+  app.innerHTML=`<div class="grid2"><div class="stat"><div class="v">${b!=null?eur(b):'—'}</div><div class="l">Busta (netto)</div></div><div class="stat ot"><div class="v">${eur(c)}</div><div class="l">Contanti</div></div></div>
+  <div class="stat" style="margin-bottom:10px"><div class="v">${eur((b||0)+c)}</div><div class="l">Totale del mese${b==null?' (busta non ancora letta: solo contanti)':''}</div></div>
+  <div class="sec"><h3>Cifre ricevute in contanti</h3>${list.map(x=>`<div class="it"><span class="l"><b>${eur(x.c)}</b>${x.note?'<br><small>'+esc(x.note)+'</small>':''}</span><button onclick="go('editCash',{id:'${x.id}'})">Modifica</button></div>`).join('')||'<div class="it"><span class="l"><small>Ancora nessuna cifra.</small></span></div>'}</div>
+  <button class="pri" style="width:100%" onclick="go('editCash',{id:null,ym:'${ym}'})">+ Aggiungi contanti</button>`;
+}
+function renderEditCash(hd,app){
+  const x=view.id?cash.find(k=>k.id===view.id):null;if(view.id&&!x)return go('slips');
+  const ym=x?x.ym:(view.ym||today().slice(0,7));
+  head(x?`go('cash',{ym:'${x.ym}'})`:(view.ym?`go('cash',{ym:'${view.ym}'})`:`go('slips')`),x?'Modifica contanti':'Nuovi contanti','Annulla');
+  app.innerHTML=`<label>Mese giusto</label><input id="c_ym" type="month" value="${ym}">
+  <label>Cifra ricevuta in contanti (€)</label><input id="c_amt" type="text" inputmode="decimal" placeholder="es. 120 oppure 87,50" value="${x?esc((x.c/100).toFixed(2).replace('.',',')):''}">
+  <label>Nota (facoltativa)</label><input id="c_note" type="text" value="${x?esc(x.note||''):''}">
+  <button class="pri" style="width:100%;margin-top:12px" onclick="saveCashEntry('${x?x.id:''}')">Salva</button>
+  ${x?'<button class="ko" style="width:100%;margin-top:8px" onclick="delCash(\''+x.id+'\')">Cancella questa cifra</button>':''}`;
+}
+async function saveCashEntry(id){
+  const ym=$('c_ym').value,c=parseEuro($('c_amt').value),note=$('c_note').value.trim();
+  if(!/^20\d\d-(0[1-9]|1[0-2])$/.test(ym))return toast('Scegli il mese');
+  if(c==null||c<=0)return toast('Scrivi una cifra maggiore di zero');
+  if(id){const x=cash.find(k=>k.id===id);if(!x)return go('slips');x.ym=ym;x.c=c;x.note=note}
+  else cash.push({id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),ym,c,note,t:Date.now()});
+  await saveCash();toast('Salvato');go('cash',{ym});
+}
+async function delCash(id){
+  const x=cash.find(k=>k.id===id);if(!x)return;
+  if(!confirm('Cancellare questa cifra ('+eur(x.c)+')?'))return;
+  cash=cash.filter(k=>k.id!==id);await saveCash();go('cash',{ym:x.ym});
 }
 async function openSlip(){const f=await dbGet('slip:'+view.id);if(!f)return toast('PDF non trovato su questo telefono');const u=URL.createObjectURL(f);window.open(u,'_blank')||(location.href=u)}
 async function delSlip(){
@@ -1006,7 +1069,7 @@ function renderMenu(hd,app){
   </div>
   <div style="height:14px"></div>
   ${sync}${rep}${col}
-  ${det('bak','Copia di sicurezza',`<p class="note">Salva motori, procedure, orari e note in un file. PDF e buste non sono inclusi.</p>
+  ${det('bak','Copia di sicurezza',`<p class="note">Salva motori, procedure, orari, note e contanti in un file. PDF e buste non sono inclusi.</p>
   <div class="btns"><button onclick="exportData()">Esporta dati</button><button onclick="$('imp').click()">Importa dati</button></div>
   <input type="file" id="imp" accept="application/json" hidden>`)}
   <p class="note" style="margin-top:24px">MotorHub v${APPV} · si aggiorna da solo a ogni avvio</p>`;
@@ -1014,7 +1077,7 @@ function renderMenu(hd,app){
     const f=e.target.files[0];if(!f)return;
     try{const d=JSON.parse(await f.text());if(!Array.isArray(d.motors))throw 0;
       if(!confirm('Sostituire i dati attuali con quelli del file?'))return;
-      motors=d.motors;if(d.hours&&d.hours.days)hoursData=d.hours;if(Array.isArray(d.notes)){notes=d.notes;await dbSet('notes',notes)}await dbSet('hours',hoursData);await save();toast('Dati importati');go('list')}catch{toast('File non valido')}
+      motors=d.motors;if(d.hours&&d.hours.days)hoursData=d.hours;if(Array.isArray(d.notes)){notes=d.notes;await dbSet('notes',notes)}if(Array.isArray(d.cash)){cash=d.cash;await dbSet('cash',cash)}await dbSet('hours',hoursData);await save();toast('Dati importati');go('list')}catch{toast('File non valido')}
   };
 }
 async function saveSync(){
@@ -1028,7 +1091,7 @@ async function syncNow(){
   toast(a&&b?'Sincronizzato':'Problema di collegamento');render();
 }
 function exportData(){
-  const b=new Blob([JSON.stringify({app:'motorhub',date:new Date().toISOString(),motors,hours:hoursData,notes},null,1)],{type:'application/json'});
+  const b=new Blob([JSON.stringify({app:'motorhub',date:new Date().toISOString(),motors,hours:hoursData,notes,cash},null,1)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='motorhub-dati.json';a.click();
 }
 
@@ -1236,7 +1299,7 @@ async function endTut(){cfg.tutDone=true;await saveCfg();go('list')}
   cfg={...cfg,...((await dbGet('cfg'))||{})};
   usage=(await dbGet('usage'))||[];
   notes=(await dbGet('notes'))||[];
-  payslips=(await dbGet('payslips'))||[];slipData=(await dbGet('slipData'))||{};reports=(await dbGet('reports'))||[];
+  payslips=(await dbGet('payslips'))||[];cash=(await dbGet('cash'))||[];slipData=(await dbGet('slipData'))||{};reports=(await dbGet('reports'))||[];
   hoursData={...hoursData,...((await dbGet('hours'))||{})};
   inbox=(await dbGet('inbox'))||[];
   GUIDE=(await dbGet('guide'))||{};
