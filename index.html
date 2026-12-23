@@ -255,6 +255,8 @@ h2{font-size:1.05em;font-weight:700;margin:16px 0 8px}
 .cl.ok{background:var(--ok-bg)}
 .cl.ok .n{color:var(--tx);font-weight:700}
 .cl.fs .n{color:var(--ko)}
+.cl.as{background:var(--pan);border:1px solid var(--mu)}
+.cl.as .t{color:var(--mu);font-weight:700}
 .cl.pt{background:var(--ac-bg);border:1px dashed var(--ac)}
 .cl.pt .n{color:var(--tx);font-weight:700}
 .cl.td{outline:2px solid var(--ac)}
@@ -391,7 +393,7 @@ let lastScreen='';
 let q='',brandF='';
 let cfg={token:'',expiry:'',status:null,lastSync:''};  // chiave, scadenza chiave, esito controllo automatico
 let usage=[];                                         // registro d'uso (ultimi 300 eventi)
-const REPO='andreaguiotto02-8/motorhub-data',REPO_S='andreaguiotto02-8/motorhub-condiviso',APPV='3.15',VAPID_PUB='BExWJxTdM5CP78JI06UP1iG3-F9NKVdNJZrRjlzuPNuyNQNDguUwbmalw8X-jER159cPCO_lUhOsSpbmHFL5i90';
+const REPO='andreaguiotto02-8/motorhub-data',REPO_S='andreaguiotto02-8/motorhub-condiviso',APPV='3.16',VAPID_PUB='BExWJxTdM5CP78JI06UP1iG3-F9NKVdNJZrRjlzuPNuyNQNDguUwbmalw8X-jER159cPCO_lUhOsSpbmHFL5i90';
 
 const save=async()=>{await dbSet('motors',motors);schedulePush()};
 const saveCfg=()=>dbSet('cfg',cfg);
@@ -435,16 +437,17 @@ const det=(id,t,body)=>`<details class="det" ${openDet.has(id)?'open':''} ontogg
 function togDet(id,o){o?openDet.add(id):openDet.delete(id)}
 // Novità: non è più un riquadro sopra l'app; si legge da Altro → Novità (pallino arancione finché non la apri)
 const NOVITA=[
- 'Nuova Home: in alto l\'ultima busta, poi il tasto arancione «Segna orario» per l\'entrata o l\'uscita di oggi.',
- 'Dalla Home con un tocco: Orari del mese, Cerca nei manuali, Carica documento (busta o manuale) e Note.',
- 'Barra in basso: Home, Buste, Manuali (prima «Motori») e Altro (prima «Menu»).',
- 'Spostati: Orari e Note ora si aprono dalla Home; chiave, colleghi e notifiche sono in Altro → Impostazioni; Ricevuti, Segnalazioni e Copia di sicurezza sono in Altro.',
- 'Dopo ogni salvataggio compare una conferma con «Annulla» per 5 secondi.',
- '«Come funziona» in Altro (o il «?» in alto) rimostra la guida in 3 schede.',
+ 'Orari: toccando un giorno puoi segnare Ferie, Malattia o un Permesso a ore (anche sopra ore lavorate nello stesso giorno).',
+ 'Le assenze non sono ore lavorate: il mese le mostra a parte e i giorni di ferie non contano più come «giorni senza orario».',
+ 'Nel confronto con la busta c\'è una riga nuova: le ore pagate non lavorate che hai segnato, accanto a quelle scritte in busta. La busta non viene mai modificata.',
  'Nessun dato cambiato: motori, procedure, orari, buste e contanti sono quelli di prima.'];
 const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const toMin=t=>{if(!t)return 0;const [h,m]=t.split(':').map(Number);return h*60+m};
 const dayMin=d=>d&&d.in&&d.out?Math.max(0,toMin(d.out)-toMin(d.in)-(+d.lunch||0)):0;
+const ASS={ferie:'Ferie',permesso:'Permesso',malattia:'Malattia'};
+// Assenze segnate a mano (ferie, permesso a ore, malattia): non sono ore lavorate. Ferie e malattia valgono un giorno di contratto (solo lun-ven non festivi).
+const assMin=(ds,d)=>{if(!d||!d.tipo)return 0;if(d.tipo==='permesso')return Math.round((+d.ore||0)*60);if(isFest(ds)||new Date(ds+'T12:00:00').getDay()===6)return 0;return ((+hoursData.weeklyHours||40)/5)*60};
+const assTxt=d=>d.tipo==='permesso'?'Permesso '+(+d.ore||0)+' h':ASS[d.tipo];
 const fmt=m=>{const s=m<0?'-':'';m=Math.abs(Math.round(m));return s+Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
 const monday=ds=>{const d=new Date(ds+'T12:00:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return d.toISOString().slice(0,10)};
 // Regola: lun-ven prime N ore (default 8) ordinarie, il resto straordinario; sabato tutto straordinario;
@@ -508,7 +511,7 @@ async function doPush(force){
   try{
     const v={appVersion:APPV},files=[
       ['state.json',{app:'motorhub',...v,motors},'Dati app',true],
-      ['hours.json',{...v,...hoursData,days:Object.fromEntries(Object.entries(hoursData.days).filter(([k,d])=>d.in&&d.out)),dailyHours:(+hoursData.weeklyHours||40)/5},'Orari',true],
+      ['hours.json',{...v,...hoursData,days:Object.fromEntries(Object.entries(hoursData.days).filter(([k,d])=>(d.in&&d.out)||d.tipo)),dailyHours:(+hoursData.weeklyHours||40)/5},'Orari',true],
       ['notes.json',{...v,notes},'Appunti'],
       ['payslips.json',{...v,payslips},'Elenco buste'],
       ['cash.json',{...v,cash},'Contanti straordinari'],
@@ -676,6 +679,7 @@ function ultimaBusta(){
 function oggiTesto(){
   const x=hoursData.days[today()];
   if(!x)return 'Oggi non hai ancora segnato niente.';
+  if(x.tipo&&!x.in&&!x.out)return 'Oggi: '+assTxt(x)+'.';
   if(x.in&&!x.out)return 'Oggi: entrata '+x.in+', uscita da segnare.';
   if(!x.in&&x.out)return 'Oggi: uscita '+x.out+', entrata da segnare.';
   return 'Oggi: '+x.in+' – '+x.out+' · '+fmt(dayCalc(today()).tot)+' ore.';
@@ -873,7 +877,8 @@ function renderHours(hd,app){
   let cells=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'].map(x=>`<div class="dh">${x}</div>`).join('')+'<div class="cl bl"></div>'.repeat(lead);
   for(let i=1;i<=dim;i++){
     const k=ym+'-'+String(i).padStart(2,'0'),x=hoursData.days[k];
-    cells+=`<div class="cl${x?(x.in&&x.out?' ok':' pt'):''}${isFest(k)?' fs':''}${k===td?' td':''}" role="button" aria-label="Giorno ${i}" onclick="uso('inizia','segna-orario');openDay('${k}')"><div class="n">${i}</div>${x?`<div class="t">${x.in||'…'}</div><div class="t">${x.out||'…'}</div>`:''}</div>`;
+    const solo=x&&x.tipo&&!x.in&&!x.out;
+    cells+=`<div class="cl${x?(solo?' as':x.in&&x.out?' ok':' pt'):''}${isFest(k)?' fs':''}${k===td?' td':''}" role="button" aria-label="Giorno ${i}" onclick="uso('inizia','segna-orario');openDay('${k}')"><div class="n">${i}</div>${solo?`<div class="t">${x.tipo==='permesso'?'Perm. '+(+x.ore||0)+'h':x.tipo==='ferie'?'Ferie':'Malat.'}</div>`:x?`<div class="t">${x.in||'…'}</div><div class="t">${x.out||'…'}</div>${x.tipo?`<div class="t">P ${(+x.ore||0)}h</div>`:''}`:''}</div>`;
   }
   const weeks=[...new Set(days.map(monday))].sort();
   const wsum=(w,f)=>all.filter(d=>monday(d)===w).reduce((a,d)=>a+f(d),0);
@@ -883,6 +888,7 @@ function renderHours(hd,app){
   <div class="stat"><div class="v">${fmt(tot)}</div><div class="l">Ore del mese</div></div>
   <div class="stat ot"><div class="v">${fmt(otm)}</div><div class="l">Straord. mese</div></div></div>
   <p class="note" style="margin:0 2px 6px">Ordinarie ${fmt(sum('ord'))} · Straordinari ${fmt(otm)}${festm?' · Festivi '+fmt(festm):''}</p>
+  ${(()=>{const n=t=>days.filter(d=>hoursData.days[d].tipo===t),fer=n('ferie').filter(d=>assMin(d,hoursData.days[d])>0).length,mal=n('malattia').filter(d=>assMin(d,hoursData.days[d])>0).length,pm=n('permesso').reduce((a,d)=>a+(+hoursData.days[d].ore||0),0);return fer||mal||pm?`<p class="note" style="margin:0 2px 6px">Assenze (non sono ore lavorate): ${fer?'Ferie '+fer+' g':''}${fer&&(mal||pm)?' · ':''}${mal?'Malattia '+mal+' g':''}${mal&&pm?' · ':''}${pm?'Permessi '+pm+' h':''}</p>`:''})()}
   <div class="cal">${cells}</div>
   ${weeks.length?'<h2>Settimane</h2>'+weeks.map(w=>`<div class="wk"><span>Dal ${w.slice(8)}/${w.slice(5,7)}</span><span>${fmt(wsum(w,d=>dayCalc(d).tot))} · straord. <b>${fmt(wsum(w,d=>dayCalc(d).ot))}</b></span></div>`).join(''):''}
   ${det('contr','Contratto e festività',`<label>Ore a settimana da contratto (oggi ${+((+hoursData.weeklyHours||40)/5).toFixed(2)} ore al giorno). Oltre: straordinario. Sabato: tutto straordinario.</label>
@@ -910,9 +916,13 @@ function drawSheet(){
   const ds=sheet.ds,x=hoursData.days[ds];
   const title=new Date(ds+'T12:00:00').toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
   let body;
-  if(sheet.mode==='view'){
+  if(sheet.mode==='view'&&x.tipo&&!x.in&&!x.out){
+    body=`<div class="kv"><span>Assenza</span><b>${assTxt(x)}</b></div><div class="kv"><span>Ore lavorate</span><b>0:00</b></div>
+    <div class="row" style="margin-top:14px"><button class="pri" onclick="editSheet(false)">Modifica</button><button class="ko" onclick="delDay()">Elimina</button></div>`;
+  }else if(sheet.mode==='view'){
     const c=dayCalc(ds),done=x.in&&x.out;
     body=`<div class="kv"><span>Entrata</span><b>${x.in||'—'}</b></div><div class="kv"><span>Uscita</span><b>${x.out||'non ancora segnata'}</b></div><div class="kv"><span>Pausa pranzo</span><b>${x.lunch||0} min</b></div>
+    ${x.tipo?`<div class="kv"><span>Assenza</span><b>${assTxt(x)}</b></div>`:''}
     ${done?`<div class="kv"><span>Ore lavorate</span><b>${fmt(c.tot)}</b></div>
     ${isFest(ds)?`<div class="kv"><span>Giorno festivo</span><b>${fmt(c.fest)}</b></div>`:`<div class="kv"><span>Ordinarie</span><b>${fmt(c.ord)}</b></div><div class="kv"><span>Straordinario</span><b style="color:var(--ye)">${fmt(c.ot)}</b></div>`}`:'<div class="kv"><span>Ore lavorate</span><b>da calcolare</b></div>'}
     ${x.in&&!x.out?'<button class="pri" style="width:100%;margin-top:14px" onclick="editSheet(true)">Segna uscita</button>':''}
@@ -926,7 +936,11 @@ function drawSheet(){
     `<label>Pausa pranzo (minuti)</label><div class="tm"><button onclick="step('e_lunch',-15)">−</button><input id="e_lunch" type="number" min="0" value="${vl??60}"><button onclick="step('e_lunch',15)">+</button></div>
     ${x?'':'<p class="note" style="margin:0 0 10px">Partono gli orari di un giorno simile già segnato. Puoi segnare anche solo l\'entrata e l\'uscita dopo.</p>'}
     <button class="pri" style="width:100%" onclick="saveDay()">Salva</button>
-    ${(!x||!x.in)?'<button style="width:100%;margin-top:8px" onclick="saveDay(\'in\')">Salva solo entrata</button>':''}`;
+    ${(!x||!x.in)?'<button style="width:100%;margin-top:8px" onclick="saveDay(\'in\')">Salva solo entrata</button>':''}
+    <h3 style="margin:18px 0 6px;font-size:15px">Oppure segna un'assenza</h3>
+    <div class="row"><button data-n="assenza-ferie" onclick="saveAss('ferie')">Ferie</button><button data-n="assenza-malattia" onclick="saveAss('malattia')">Malattia</button></div>
+    <label>Permesso (ore)</label><div class="tm"><button onclick="stepPerm(-0.5)">−</button><input id="e_pore" type="number" step="0.5" min="0.5" max="24" value="${x&&x.tipo==='permesso'?x.ore:2}"><button onclick="stepPerm(0.5)">+</button></div>
+    <button style="width:100%" data-n="assenza-permesso" onclick="saveAss('permesso')">Segna il permesso</button>`;
   }
   e.innerHTML=`<div class="bk" onclick="closeSheet()"></div><div class="pn" role="dialog" aria-label="Orario del giorno"><div class="hd"><b style="text-transform:capitalize">${title}</b><button class="s" aria-label="Chiudi" style="min-width:48px" data-n="chiudi-giorno" onclick="closeSheet()">✕</button></div>${body}</div>`;
 }
@@ -944,8 +958,21 @@ async function saveDay(only){
     if(toMin(o)-toMin(i)<=l)return toast('La pausa è più lunga del turno');
   }
   const ds=sheet.ds,prima=copia(hoursData.days[ds]);
-  hoursData.days[ds]={in:i,out:o,lunch:l};await saveHours();closeSheet(true);uso('ok','segna-orario');render();
+  hoursData.days[ds]={in:i,out:o,lunch:l};
+  if(prima&&prima.tipo==='permesso'){hoursData.days[ds].tipo=prima.tipo;hoursData.days[ds].ore=prima.ore}   // il permesso a ore resta anche se lavori il resto del giorno
+  await saveHours();closeSheet(true);uso('ok','segna-orario');render();
   toast(o?'Orario salvato':'Entrata salvata',async()=>{if(prima)hoursData.days[ds]=prima;else delete hoursData.days[ds];await saveHours();render()});
+}
+function stepPerm(d){const el=$('e_pore');el.value=Math.min(24,Math.max(0.5,(+el.value||0)+d))}
+// Ferie / malattia (un giorno) o permesso (ore): solo segnate, mai ricavate dalla busta. Un permesso si somma al lavoro dello stesso giorno.
+async function saveAss(tipo){
+  const ds=sheet.ds,prima=copia(hoursData.days[ds]);
+  let ore;
+  if(tipo==='permesso'){ore=parseFloat($('e_pore').value);if(!(ore>0&&ore<=24))return toast('Ore di permesso non valide')}
+  const lav=prima&&prima.in&&prima.out&&tipo==='permesso';
+  hoursData.days[ds]=lav?{...prima,tipo,ore}:(tipo==='permesso'?{in:'',out:'',lunch:0,tipo,ore}:{in:'',out:'',lunch:0,tipo});
+  await saveHours();closeSheet(true);render();
+  toast(assTxt(hoursData.days[ds])+' segnato',async()=>{if(prima)hoursData.days[ds]=prima;else delete hoursData.days[ds];await saveHours();render()});
 }
 async function delDay(){
   if(!confirm('Eliminare questo giorno?'))return;
@@ -1153,10 +1180,12 @@ function slipCompare(p,d){
     const diff=app-hm(h),ok=Math.abs(diff)<=15;
     return `<div class="it"><span class="l">${label}<br><small>App ${fmt(app)} · Busta ${fmt(hm(h))}</small></span><b style="color:${ok?'var(--ok)':'var(--ye)'}">${ok?'✓ Torna':'Δ '+(diff>0?'+':'')+fmt(diff)}</b></div>`;
   };
+  const assApp=days.reduce((a,x)=>a+assMin(x,hoursData.days[x]),0),nAss=days.filter(x=>hoursData.days[x].tipo).length;
   const any=c.ordinarie!=null||c.straordinarie!=null||c.festive!=null;
   const busta=any?(c.ordinarie||0)+(c.straordinarie||0)+(c.festive||0):null;
   return `<div class="sec"><h3>Confronto con i tuoi orari</h3>${row('Ore lavorate (totali)',appTot,busta)}${row('Straordinari (feriali e sabato)',appOt,c.straordinarie==null?null:c.straordinarie)}${(appFest>0||c.festive>0)?row('Ore lavorate in festivi/domeniche',appFest,c.festive==null?null:c.festive):''}
-  <div class="it"><span class="l"><small>${c.altre_pagate>0?'In busta ci sono anche '+fmt(hm(c.altre_pagate))+' di ore pagate non lavorate (ferie, permessi, festività): non confrontate. ':''}Giorni feriali senza orario segnato nell'app: ${miss}.${c.note?' '+esc(c.note):''}</small></span><span class="rp" title="Segnala errore" onclick="reportCtx('Busta ${p.id} (${p.ym}) / Confronto ore')">⚠</span></div></div>`;
+  ${(nAss||c.altre_pagate>0)?row('Ore pagate non lavorate (ferie, permessi, malattia)',assApp,c.altre_pagate==null?null:c.altre_pagate):''}
+  <div class="it"><span class="l"><small>${(nAss||c.altre_pagate>0)?'Le assenze le hai segnate tu; in busta le ore pagate non lavorate possono comprendere anche festività che non segni nell\'app. ':''}Giorni feriali senza orario segnato nell'app: ${miss}.${c.note?' '+esc(c.note):''}</small></span><span class="rp" title="Segnala errore" onclick="reportCtx('Busta ${p.id} (${p.ym}) / Confronto ore')">⚠</span></div></div>`;
 }
 
 // ---------- Contanti degli straordinari (solo MotorHub, nessun legame con Soldi) ----------
