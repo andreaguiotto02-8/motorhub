@@ -393,7 +393,7 @@ let lastScreen='';
 let q='',brandF='';
 let cfg={token:'',expiry:'',status:null,lastSync:''};  // chiave, scadenza chiave, esito controllo automatico
 let usage=[];                                         // registro d'uso (ultimi 300 eventi)
-const REPO='andreaguiotto02-8/motorhub-data',REPO_S='andreaguiotto02-8/motorhub-condiviso',APPV='3.17',VAPID_PUB='BExWJxTdM5CP78JI06UP1iG3-F9NKVdNJZrRjlzuPNuyNQNDguUwbmalw8X-jER159cPCO_lUhOsSpbmHFL5i90';
+const REPO='andreaguiotto02-8/motorhub-data',REPO_S='andreaguiotto02-8/motorhub-condiviso',APPV='3.18',VAPID_PUB='BExWJxTdM5CP78JI06UP1iG3-F9NKVdNJZrRjlzuPNuyNQNDguUwbmalw8X-jER159cPCO_lUhOsSpbmHFL5i90';
 
 const save=async()=>{await dbSet('motors',motors);schedulePush()};
 const saveCfg=()=>dbSet('cfg',cfg);
@@ -437,6 +437,7 @@ const det=(id,t,body)=>`<details class="det" ${openDet.has(id)?'open':''} ontogg
 function togDet(id,o){o?openDet.add(id):openDet.delete(id)}
 // Novità: non è più un riquadro sopra l'app; si legge da Altro → Novità (pallino arancione finché non la apri)
 const NOVITA=[
+ 'Se cambi telefono o si svuota Chrome, rimetti la chiave in Altro › Impostazioni: motori, orari, note, buste, contanti e PDF tornano da soli dalla copia privata.',
  'Segna orario più corto: il pannello mostra subito Entrata, Uscita e Salva; Ferie, Malattia e Permesso stanno in una tendina chiamata «Assenze».',
  'Nessun dato cambiato: motori, procedure, orari, buste e contanti sono quelli di prima.'];
 const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
@@ -504,9 +505,63 @@ function schedulePush(){if(!cfg.token)return;clearTimeout(pushT);pushT=setTimeou
 let pushQ=Promise.resolve(),pushPending=false;
 function pushState(force){return pushQ=pushQ.then(()=>doPush(force===true))}
 const sig=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return s.length+':'+h};
+// ---------- Ritorno automatico dalla copia privata (3.18) ----------
+// Telefono nuovo o memoria di Chrome svuotata: prima della PRIMA scrittura di ogni file si legge la copia e si riprende
+// quello che qui manca. Così una app vuota non sostituisce mai una copia piena.
+const unisciId=(qui,la)=>{const ho=new Set(qui.map(x=>x.id));return qui.concat(la.filter(x=>x&&x.id&&!ho.has(x.id)))};
+function unisciMotori(qui,la){
+  // un motore arrivato dai colleghi prima della copia: vale quello della copia, se qui non c'è niente di suo
+  const ck=new Set(la.map(m=>m&&m.ck).filter(Boolean));
+  return unisciId(qui.filter(m=>!(m.ck&&ck.has(m.ck)&&!la.some(x=>x.id===m.id)&&!m.hasPdf&&m.procs.every(p=>p.source))),la);
+}
+async function leggiCopia(name){
+  const r=await gh(name+'?t='+Date.now(),{headers:{Accept:'application/vnd.github.raw'}});
+  if(r.status===404)return null;
+  if(!r.ok)throw new Error('GitHub '+r.status);
+  return JSON.parse(await r.text()); // copia illeggibile: errore, e non si scrive niente
+}
+async function riprendi(){
+  const sent=cfg.sent||(cfg.sent={});if(cfg.ripreso||sent['state.json'])return; // già usata qui: la copia è di questo telefono
+  const [a,b,c,d,e,f]=[await leggiCopia('state.json'),await leggiCopia('hours.json'),await leggiCopia('notes.json'),await leggiCopia('payslips.json'),await leggiCopia('cash.json'),await leggiCopia('reports.json')];
+  const quanti=()=>motors.length+notes.length+payslips.length+cash.length+reports.length+Object.keys(hoursData.days||{}).length,prima=quanti();
+  if(a&&Array.isArray(a.motors)){motors=unisciMotori(motors,a.motors);await dbSet('motors',motors)}
+  if(b&&b.days){const {updated,appVersion,days,...resto}=b,vuoti=!Object.keys(hoursData.days||{}).length;hoursData={...hoursData,...(vuoti?resto:{}),days:{...days,...hoursData.days}};await dbSet('hours',hoursData)}
+  if(c&&Array.isArray(c.notes)){notes=unisciId(notes,c.notes);await dbSet('notes',notes)}
+  if(d&&Array.isArray(d.payslips)){payslips=unisciId(payslips,d.payslips);await dbSet('payslips',payslips)}
+  if(e&&Array.isArray(e.cash)){cash=unisciId(cash,e.cash);await dbSet('cash',cash)}
+  if(f&&Array.isArray(f.reports)){reports=unisciId(reports,f.reports);await dbSet('reports',reports)}
+  cfg.ripreso=true;await saveCfg();
+  if(quanti()>prima){toast('Ripresi i tuoi dati dalla copia privata');if(MAIN().includes(view.name))render();setTimeout(pullUpdates,3000)}
+}
+// PDF: se qui manca si prende dalla copia; quelli che nella copia mancano si mandano, uno alla volta
+async function pdfDi(chiave,percorsi){
+  const f=await dbGet(chiave);if(f||!cfg.token)return f;
+  for(const p of percorsi){try{const r=await gh(p,{headers:{Accept:'application/vnd.github.raw'},signal:AbortSignal.timeout(180000)});if(r.ok){const b=new Blob([await r.arrayBuffer()],{type:'application/pdf'});await dbSet(chiave,b);return b}}catch{}}
+}
+const pdfMotore=id=>pdfDi('pdf:'+id,['pdf/'+id+'.pdf','copia-pdf/'+id+'.pdf']),pdfBusta=id=>pdfDi('slip:'+id,['buste/'+id+'.pdf']);
+let copiaPdfInCorso=false;
+async function copiaPdf(){
+  if(copiaPdfInCorso||!cfg.token)return;copiaPdfInCorso=true;
+  try{
+    const nomi=async d=>{const r=await gh(d+'?t='+Date.now());if(r.status===404)return [];if(!r.ok)throw new Error('GitHub '+r.status);return (await r.json()).map(f=>f.name)};
+    const fatti=cfg.pdfCopiati||(cfg.pdfCopiati={});
+    const da=[...motors.filter(m=>m.hasPdf&&!fatti['pdf:'+m.id]).map(m=>['pdf:'+m.id,'copia-pdf/',m.id+'.pdf']),...payslips.filter(p=>!fatti['slip:'+p.id]).map(p=>['slip:'+p.id,'buste/',p.id+'.pdf'])];
+    if(!da.length)return;
+    const ci=new Set([...(await nomi('pdf')).concat(await nomi('copia-pdf')).map(n=>'pdf:'+n),...(await nomi('buste')).map(n=>'slip:'+n)]);
+    for(const [k,cartella,nome] of da){
+      if(!ci.has(k+'.pdf')){
+        const f=await dbGet(k);if(!f||f.size>4e7)continue; // oltre 40 MB non passa: resta sul telefono
+        const r=await gh(cartella+nome,{method:'PUT',signal:AbortSignal.timeout(300000),body:JSON.stringify({message:'Copia PDF '+nome,content:await fileB64(f)})});
+        if(!r.ok&&r.status!==422)throw new Error('GitHub '+r.status);
+      }
+      fatti[k]=1;await saveCfg();
+    }
+  }catch(e){log('error','copia pdf: '+e.message)}finally{copiaPdfInCorso=false}
+}
 async function doPush(force){
   if(navigator.onLine===false){pushPending=true;return false}
   try{
+    await riprendi();
     const v={appVersion:APPV},files=[
       ['state.json',{app:'motorhub',...v,motors},'Dati app',true],
       ['hours.json',{...v,...hoursData,days:Object.fromEntries(Object.entries(hoursData.days).filter(([k,d])=>(d.in&&d.out)||d.tipo)),dailyHours:(+hoursData.weeklyHours||40)/5},'Orari',true],
@@ -523,7 +578,7 @@ async function doPush(force){
     }
     // il registro d'uso cambia a ogni apertura: parte insieme ad altro o al massimo ogni 12 ore
     if(force||n||Date.now()-(cfg.usageSent||0)>432e5){await ghPut('usage.json',toB64(JSON.stringify({...v,events:usage},null,1)),'Registro uso');cfg.usageSent=Date.now()}
-    pushPending=false;cfg.lastSync=new Date().toISOString();saveCfg();return true;
+    pushPending=false;cfg.lastSync=new Date().toISOString();saveCfg();setTimeout(copiaPdf,15000);return true;
   }catch(e){pushPending=true;log('error','sync: '+e.message);return false}
 }
 addEventListener('online',()=>{if(pushPending)schedulePush()});
@@ -808,7 +863,7 @@ function guideTo(i){if(i<0)return;view.i=i;render();scrollTo(0,0)}
 function guideEnd(){const id=view.id;log('guida_finita',view.pid);toast('Procedura completata');openMotor(id)}
 function pickPdf(){$('pdfIn').click()}
 async function openPdf(){
-  const f=await dbGet('pdf:'+view.id);if(!f)return toast('PDF non trovato');
+  const f=await pdfMotore(view.id);if(!f)return toast('PDF non trovato');
   const url=URL.createObjectURL(f);window.open(url,'_blank')||(location.href=url);
 }
 async function delProc(pid){
@@ -1143,7 +1198,7 @@ function slipNameBox(p){
    <label>Mese sbagliato? Toccalo per correggere</label><input type="month" value="${p.ym}" onchange="setSlipMonth('${p.id}',this.value)"></div></div>`;
 }
 async function saveCopy(share){
-  const p=payslips.find(x=>x.id===view.id),b=await dbGet('slip:'+view.id);if(!p||!b)return toast('PDF non trovato su questo telefono');
+  const p=payslips.find(x=>x.id===view.id),b=await pdfBusta(view.id);if(!p||!b)return toast('PDF non trovato su questo telefono');
   const f=new File([b],slipName(p)+'.pdf',{type:'application/pdf'});
   if(share&&navigator.canShare&&navigator.canShare({files:[f]})){
     try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return;log('error','condividi busta: '+e.message)}
@@ -1248,7 +1303,7 @@ async function delCash(id){
   cash=cash.filter(k=>k.id!==id);await saveCash();go('cash',{ym:x.ym});
   toast('Cifra cancellata',async()=>{cash=prima;await saveCash();render()});
 }
-async function openSlip(){const f=await dbGet('slip:'+view.id);if(!f)return toast('PDF non trovato su questo telefono');const u=URL.createObjectURL(f);window.open(u,'_blank')||(location.href=u)}
+async function openSlip(){const f=await pdfBusta(view.id);if(!f)return toast('PDF non trovato su questo telefono');const u=URL.createObjectURL(f);window.open(u,'_blank')||(location.href=u)}
 async function delSlip(){
   if(!confirm('Eliminare questa busta dall\'app? La copia su Drive resta.'))return;
   const id=view.id,p=payslips.find(x=>x.id===id),blob=await dbGet('slip:'+id),dati=slipData[id];
@@ -1339,7 +1394,7 @@ function renderBackup(hd,app){
   };
 }
 async function saveSync(){
-  const t=$('c_tok').value.trim(),primaT=cfg.token,primaP=cfg.personal;if(t){cfg.token=t;cfg.sent={}}
+  const t=$('c_tok').value.trim(),primaT=cfg.token,primaP=cfg.personal;if(t){if(t!==primaT&&!primaT)cfg.sent={};cfg.token=t}
   cfg.expiry=$('c_exp').value;await saveCfg();toast('Chiave salvata');
   if(cfg.token){
     const ok=await pushState(true);
@@ -1488,7 +1543,7 @@ async function shareMotor(id){
   try{
     toast('Preparo il file…');
     const d={app:'motorhub',kind:'motor',v:1,motor:{brand:m.brand,model:m.model,type:m.type||'',notes:m.notes||'',procs:m.procs.map(p=>({title:p.title,steps:p.steps}))}};
-    const pdf=m.hasPdf?await dbGet('pdf:'+m.id):null;
+    const pdf=m.hasPdf?await pdfMotore(m.id):null;
     if(pdf)d.pdf={name:m.pdfName||'manuale.pdf',b64:await fileB64(pdf)};
     const name=(m.brand+' '+m.model).replace(/[^\w]+/g,'_')+'.motorhub';
     const f=new File([JSON.stringify(d)],name,{type:'text/plain'});
@@ -1600,6 +1655,7 @@ function initUso(){
   // al primo avvio non c'è niente di nuovo da raccontare: la Novità resta solo per chi aggiorna
   if(firstRun){cfg.seenVer=APPV;await saveCfg()}
   if(location.hash==='#inbox'){view={name:'inbox'};history.replaceState(null,'',location.pathname+location.search)}
+  try{navigator.storage.persist().catch(()=>{})}catch{} // il telefono non deve togliere i dati da solo
   log('apertura');
   initUso();
   render();
